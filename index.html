@@ -1,0 +1,4085 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jornada Champion · Transmaion × Rabbot</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #fff;
+  color: #111827;
+  line-height: 1.5;
+}
+
+#portal-view { padding-bottom: 0; }
+
+/* ── Header ── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #fff;
+  border-bottom: 1px solid #E5E7EB;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+.admin-active .header { top: 40px; }
+.admin-active .tabs-wrap { top: 92px; }
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.header-left .logo-pair {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-left .logo-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.header-left .logo-icon.rodojacto { background: #1E3A5F; }
+.header-left .logo-icon.rabbot { background: #16A34A; }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  border: 1px solid #E5E7EB;
+  background: #fff;
+  color: #374151;
+}
+.btn-header:hover { background: #F9FAFB; }
+
+.btn-header svg { width: 15px; height: 15px; }
+
+.btn-share {
+  background: #16A34A;
+  color: #fff;
+  border-color: #16A34A;
+}
+.btn-share:hover { background: #15803D; }
+
+/* ── Steps panel ── */
+.steps-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 18px 20px;
+  width: 320px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  z-index: 200;
+}
+.steps-panel.open { display: block; }
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #F3F4F6;
+}
+.step-item:last-child { border-bottom: none; }
+
+.step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.step-dot.green { background: #16A34A; }
+.step-dot.gray { background: #D1D5DB; }
+
+.step-info { flex: 1; }
+
+.step-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.step-meta {
+  font-size: 12px;
+  color: #9CA3AF;
+  margin-top: 2px;
+}
+
+.step-status {
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.step-status.confirmed { color: #16A34A; }
+
+.share-modal {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 16px;
+  width: 340px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  z-index: 200;
+}
+
+.share-modal.open { display: block; }
+
+.share-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.share-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #374151;
+  background: #F9FAFB;
+  font-family: inherit;
+  outline: none;
+}
+
+.share-copy-btn {
+  padding: 8px 16px;
+  background: #111827;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.share-copy-btn:hover { background: #1F2937; }
+
+/* ── Hero ── */
+.hero {
+  position: relative;
+  background: linear-gradient(180deg, #D1FAE5 0%, #ECFDF5 50%, #fff 100%);
+  padding: 48px 24px 0;
+  text-align: center;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  background-image: radial-gradient(circle, #5BB87A 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0) 75%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0) 75%);
+  pointer-events: none;
+}
+
+.hero-logos, .hero h1 {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.hero-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.hero-logo.rodojacto { background: #1E3A5F; }
+.hero-logo.rabbot { background: #16A34A; }
+
+.hero h1 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 28px;
+}
+
+/* ── Tabs ── */
+.tabs-wrap {
+  display: flex;
+  justify-content: center;
+  border-bottom: 1px solid #E5E7EB;
+  background: #fff;
+  position: sticky;
+  top: 52px;
+  z-index: 90;
+}
+
+.tabs-inner {
+  display: flex;
+  gap: 0;
+}
+
+.tab-btn {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #6B7280;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+
+.tab-btn svg.tab-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.tab-btn:hover:not(.tab-locked) { color: #111827; }
+
+.tab-btn.active {
+  color: #16A34A;
+  font-weight: 600;
+}
+
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: #16A34A;
+  border-radius: 1px;
+}
+
+.tab-locked {
+  color: #D1D5DB !important;
+  cursor: not-allowed !important;
+}
+
+.tab-badge-small {
+  font-size: 10px;
+  background: #DCFCE7;
+  color: #15803D;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+/* ── Main ── */
+.main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 36px 24px;
+  overflow: visible;
+}
+
+/* ── Two-col layout ── */
+.two-col {
+  position: relative;
+}
+
+.col-content { }
+
+.col-sidebar {
+  position: absolute;
+  left: calc(100% + 32px);
+  top: 0;
+  width: 170px;
+}
+
+.col-sidebar-inner {
+  position: relative;
+}
+
+.col-sidebar-inner.fixed {
+  position: fixed;
+  top: 120px;
+  width: 170px;
+}
+
+.sidebar-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-left: 2px solid #E5E7EB;
+}
+
+.sidebar-nav li {
+  padding: 8px 0 8px 16px;
+  font-size: 12px;
+  color: #9CA3AF;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  margin-left: -2px;
+  transition: all 0.15s;
+  line-height: 1.4;
+}
+
+.sidebar-nav li:hover { color: #374151; }
+
+.sidebar-nav li.active {
+  color: #16A34A;
+  font-weight: 600;
+  border-left-color: #16A34A;
+}
+
+/* ── Testimonial ── */
+.testimonial-card {
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.testimonial-quote {
+  font-size: 14px;
+  color: #374151;
+  font-style: italic;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.testimonial-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #E5E7EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: #374151;
+  flex-shrink: 0;
+}
+
+.testimonial-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.testimonial-role {
+  font-size: 11px;
+  color: #9CA3AF;
+}
+
+.grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.tab-content { display: none; }
+.tab-content.visible { display: block; }
+
+/* ── Section header ── */
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.section-sub {
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 28px;
+}
+
+/* ── Cards ── */
+.card {
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+/* ── Block labels ── */
+.block-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #16A34A;
+  margin-bottom: 4px;
+}
+
+.block-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.block-sub {
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 16px;
+}
+
+/* ── Grid helpers ── */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+/* ── Welcome checklist ── */
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  color: #374151;
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+
+.checklist-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #16A34A;
+}
+
+/* ── Divider ── */
+.divider {
+  border: none;
+  border-top: 1px solid #F3F4F6;
+  margin: 28px 0;
+}
+
+/* ── Contact card ── */
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.contact-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #E5E7EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: #374151;
+  flex-shrink: 0;
+}
+
+.contact-info {
+  flex: 1;
+}
+
+.contact-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.contact-role {
+  font-size: 12px;
+  color: #6B7280;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.contact-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12px;
+  color: #374151;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.contact-actions button svg { width: 14px; height: 14px; }
+.contact-actions button:hover { background: #F9FAFB; }
+
+/* ── Badge pills ── */
+.badge-green {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  background: #DCFCE7;
+  color: #15803D;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* ── Progress bar ── */
+.progress-wrap {
+  width: 100%;
+  height: 6px;
+  background: #E5E7EB;
+  border-radius: 3px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 3px;
+}
+
+/* ── Footer ── */
+.footer-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: #fff;
+  border-top: 1px solid #E5E7EB;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 24px;
+}
+
+.footer-text {
+  font-size: 13px;
+  color: #6B7280;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #111827;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-primary:hover { background: #1F2937; }
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  color: #111827;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-outline:hover { background: #F9FAFB; }
+
+/* ── Quote card ── */
+.quote-text {
+  font-style: italic;
+  font-size: 14px;
+  color: #374151;
+  margin: 12px 0;
+  line-height: 1.6;
+}
+
+.quote-author {
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+/* ── Impact card ── */
+.impact-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.impact-icon svg { width: 20px; height: 20px; }
+.impact-icon.red { background: #FEE2E2; color: #DC2626; }
+.impact-icon.amber { background: #FEF3C7; color: #D97706; }
+.impact-icon.blue { background: #DBEAFE; color: #2563EB; }
+
+.impact-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.impact-desc {
+  font-size: 13px;
+  color: #6B7280;
+  line-height: 1.5;
+}
+
+/* ── Flow ── */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.flow-step {
+  background: #F3F4F6;
+  border-radius: 8px;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.flow-arrow {
+  font-size: 14px;
+  color: #D1D5DB;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+/* ── R2 scheduled card ── */
+.scheduled-card {
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.scheduled-card .icon-cal {
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #DCFCE7;
+  color: #16A34A;
+}
+
+.scheduled-card .icon-cal svg { width: 26px; height: 26px; }
+
+.scheduled-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.scheduled-card p {
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.scheduled-card .badge-info {
+  display: inline-block;
+  font-size: 13px;
+  background: #DCFCE7;
+  color: #15803D;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.scheduled-card .btn-group {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ── Calendar modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+  background: #fff;
+  border-radius: 16px;
+  width: 480px;
+  max-width: 94vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.modal-header h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #9CA3AF;
+  padding: 4px;
+}
+.modal-close svg { width: 20px; height: 20px; }
+.modal-close:hover { color: #374151; }
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.cal-nav span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cal-nav button {
+  background: none;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #374151;
+}
+.cal-nav button:hover { background: #F9FAFB; }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.cal-grid .cal-dow {
+  font-size: 11px;
+  color: #9CA3AF;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+.cal-grid .cal-day {
+  font-size: 13px;
+  padding: 8px 0;
+  border-radius: 8px;
+  cursor: default;
+  color: #6B7280;
+}
+
+.cal-grid .cal-day.empty { visibility: hidden; }
+.cal-grid .cal-day.past { color: #D1D5DB; }
+
+.cal-grid .cal-day.available {
+  color: #111827;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cal-grid .cal-day.available:hover {
+  background: #ECFDF5;
+  color: #16A34A;
+}
+
+.cal-grid .cal-day.selected {
+  background: #16A34A;
+  color: #fff;
+  font-weight: 600;
+}
+
+.cal-grid .cal-day.current {
+  border: 1px solid #16A34A;
+  font-weight: 600;
+  color: #16A34A;
+}
+
+.slots-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 10px;
+}
+
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.slot-btn {
+  padding: 10px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: all 0.15s;
+}
+.slot-btn:hover { border-color: #16A34A; color: #16A34A; background: #ECFDF5; }
+.slot-btn.selected { border-color: #16A34A; background: #16A34A; color: #fff; font-weight: 600; }
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ── Unlock demo ── */
+.unlock-demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 8px 0;
+}
+
+.unlock-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.unlock-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.unlock-icon svg { width: 16px; height: 16px; }
+
+.unlock-icon.done {
+  background: #16A34A;
+  color: #fff;
+}
+
+.unlock-icon.unlocking {
+  background: #fff;
+  border: 2px solid #16A34A;
+  color: #16A34A;
+  animation: pulse-unlock 2s ease-in-out infinite;
+}
+
+.unlock-icon.locked {
+  background: #F3F4F6;
+  color: #D1D5DB;
+}
+
+.unlock-label {
+  font-size: 11px;
+  color: #9CA3AF;
+  white-space: nowrap;
+}
+
+.unlock-badge {
+  font-size: 9px;
+  background: #DCFCE7;
+  color: #15803D;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 600;
+  animation: pulse-unlock 2s ease-in-out infinite;
+}
+
+.unlock-line {
+  width: 32px;
+  height: 2px;
+  background: #E5E7EB;
+  margin: 0 4px;
+  margin-bottom: 20px;
+}
+
+.unlock-line.done {
+  background: #16A34A;
+}
+
+@keyframes pulse-unlock {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.08); }
+}
+
+/* ── Spacing ── */
+.mb-32 { margin-bottom: 32px; }
+.mb-24 { margin-bottom: 24px; }
+.mb-16 { margin-bottom: 16px; }
+
+/* ── Mini detail label ── */
+.detail-label {
+  font-size: 11px;
+  color: #9CA3AF;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.detail-value {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.detail-note {
+  font-size: 12px;
+  color: #6B7280;
+  margin-top: 2px;
+}
+
+/* ── Stat card ── */
+.stat-big {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat-unit {
+  font-size: 13px;
+  font-weight: 400;
+  color: #6B7280;
+}
+
+/* ── Login screen ── */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F9FAFB;
+}
+
+.login-box {
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  padding: 40px;
+  width: 400px;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.login-box h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.login-box p {
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 24px;
+}
+
+.login-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-role-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: all 0.15s;
+}
+.login-role-btn:hover { border-color: #16A34A; background: #ECFDF5; }
+
+.login-role-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.login-role-icon svg { width: 20px; height: 20px; }
+
+.login-role-btn .role-name { font-size: 14px; font-weight: 600; color: #111827; }
+.login-role-btn .role-desc { font-size: 12px; color: #6B7280; margin-top: 2px; }
+
+/* ── AE Dashboard ── */
+.ae-dashboard {
+  display: none;
+  min-height: 100vh;
+  background: #F9FAFB;
+}
+
+.ae-header {
+  background: #fff;
+  border-bottom: 1px solid #E5E7EB;
+  padding: 0 32px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ae-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ae-body {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.ae-body h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.ae-body .ae-sub {
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 24px;
+}
+
+.portal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  margin-bottom: 16px;
+}
+
+.portal-row {
+  display: flex;
+  align-items: center;
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid #F3F4F6;
+  gap: 16px;
+}
+.portal-row:last-child { border-bottom: none; }
+.portal-row:hover { background: #F9FAFB; }
+
+.portal-row .pc-company { font-size: 14px; font-weight: 600; color: #111827; }
+.portal-row .pc-champion { font-size: 12px; color: #9CA3AF; margin-top: 2px; }
+.portal-row .pc-date { font-size: 11px; color: #9CA3AF; white-space: nowrap; }
+
+/* ── Pipeline inline ── */
+.pipeline-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.pipeline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #E5E7EB;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.pip-dot.done { background: #16A34A; }
+.pip-dot.current { background: #fff; border: 2.5px solid #16A34A; width: 12px; height: 12px; }
+.pip-dot.pending { background: #E5E7EB; }
+
+.pip-stage-label {
+  font-size: 11px;
+  color: #16A34A;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.portal-row .pc-actions {
+  position: relative;
+  margin-left: 8px;
+}
+
+.pc-actions-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  background: #fff;
+  color: #6B7280;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+.pc-actions-btn:hover { background: #F9FAFB; }
+
+.pc-actions-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  z-index: 10;
+  min-width: 150px;
+}
+.pc-actions-menu.open { display: block; }
+
+.pc-actions-menu button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 12px;
+  color: #374151;
+  cursor: pointer;
+  border-radius: 4px;
+  font-family: inherit;
+}
+.pc-actions-menu button:hover { background: #F9FAFB; }
+.pc-actions-menu button.danger { color: #EF4444; }
+.pc-actions-menu button.danger:hover { background: #FEF2F2; }
+
+/* ── AE Account Dashboard ── */
+.ae-account-dash {
+  display: none;
+  min-height: 100vh;
+  background: #F9FAFB;
+}
+.ae-account-dash.visible { display: block; }
+
+.aad-body {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.aad-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.aad-stages { display: flex; flex-direction: column; gap: 10px; }
+
+.aad-stage-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.aad-stage-card:hover { border-color: #16A34A; }
+.aad-stage-card.locked {
+  opacity: 0.5;
+  cursor: default;
+}
+.aad-stage-card.locked:hover { border-color: #E5E7EB; }
+
+.aad-stage-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.aad-stage-icon svg { width: 18px; height: 18px; }
+
+.aad-stage-info { flex: 1; }
+.aad-stage-name { font-size: 14px; font-weight: 600; }
+.aad-stage-desc { font-size: 12px; color: #6B7280; margin-top: 1px; }
+
+.aad-stage-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.aad-stage-badge.done { background: #DCFCE7; color: #15803D; }
+.aad-stage-badge.scheduled { background: #DBEAFE; color: #1D4ED8; }
+.aad-stage-badge.blocked { background: #F3F4F6; color: #9CA3AF; }
+
+.aad-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.aad-sidebar .card { padding: 18px; }
+
+.aad-sidebar .aad-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.aad-stat {
+  text-align: center;
+}
+.aad-stat .val { font-size: 22px; font-weight: 700; }
+.aad-stat .lbl { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
+
+.pg-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  background: #fff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pg-btn svg { width: 14px; height: 14px; }
+.pg-btn:hover:not(:disabled) { background: #F9FAFB; }
+.pg-btn.pg-active { background: #111827; color: #fff; border-color: #111827; }
+.pg-btn.pg-disabled { color: #D1D5DB; cursor: default; }
+
+.btn-new-portal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px dashed #D1D5DB;
+  border-radius: 8px;
+  background: #fff;
+  color: #9CA3AF;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-new-portal:hover { border-color: #16A34A; color: #16A34A; }
+.btn-new-portal svg { width: 16px; height: 16px; }
+
+/* ── Admin bar (inside portal) ── */
+.admin-bar {
+  display: none;
+  background: #1F2937;
+  color: #fff;
+  padding: 8px 24px;
+  font-size: 12px;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  height: 40px;
+}
+.admin-bar.visible { display: flex; }
+
+.admin-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-bar-left .badge-admin {
+  background: #F59E0B;
+  color: #111827;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.admin-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.admin-toggle-btn:hover { background: rgba(255,255,255,0.1); }
+
+.admin-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #9CA3AF;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.admin-back-btn:hover { color: #fff; }
+
+/* ── Tab toggles (admin) ── */
+.tab-toggle {
+  display: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: #D1D5DB;
+  position: relative;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.tab-toggle.on { background: #16A34A; }
+.tab-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+.tab-toggle.on::after { left: 16px; }
+.admin-mode .tab-toggle { display: block; }
+
+/* ── Editable cards (admin) ── */
+.editable-wrap {
+  position: relative;
+}
+
+.edit-btn {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  color: #6B7280;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  z-index: 5;
+}
+.edit-btn svg { width: 14px; height: 14px; }
+.edit-btn:hover { background: #F9FAFB; color: #111827; }
+
+.admin-mode .editable-wrap:hover .edit-btn { display: flex; }
+.admin-mode .editable-wrap.editing { outline: 2px solid #16A34A; outline-offset: -2px; border-radius: 12px; }
+.admin-mode .editable-wrap.editing .edit-btn { display: flex; background: #16A34A; color: #fff; border-color: #16A34A; }
+
+/* ── Toolbar ── */
+.edit-toolbar {
+  display: none;
+  position: absolute;
+  top: -44px;
+  left: 0;
+  background: #1F2937;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 2px;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.admin-mode .editable-wrap.editing .edit-toolbar { display: flex; }
+
+.tb-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9CA3AF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 13px;
+}
+.tb-btn:hover { background: #374151; color: #fff; }
+.tb-btn.active { background: #374151; color: #fff; }
+.tb-btn svg { width: 14px; height: 14px; }
+
+.tb-sep {
+  width: 1px;
+  height: 20px;
+  background: #374151;
+  margin: 6px 2px;
+}
+
+.tb-color-trigger {
+  position: relative;
+}
+
+.tb-color-bar {
+  position: absolute;
+  bottom: 4px;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: #EF4444;
+}
+
+.tb-color-picker {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1F2937;
+  border-radius: 8px;
+  padding: 6px;
+  gap: 4px;
+  grid-template-columns: repeat(4, 1fr);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  z-index: 20;
+}
+.tb-color-picker.open { display: grid; }
+
+.tb-color-opt {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.tb-color-opt:hover { border-color: #fff; }
+
+.editable-field {
+  outline: none;
+}
+
+.editable-field:focus {
+  outline: none;
+}
+
+/* ── Add block (admin) ── */
+.add-block-zone {
+  display: none;
+  position: relative;
+  padding: 12px 0;
+  text-align: center;
+}
+.admin-mode .add-block-zone { display: block; }
+
+.add-block-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #E5E7EB;
+}
+
+.add-block-btn {
+  position: relative;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px dashed #D1D5DB;
+  background: #fff;
+  color: #9CA3AF;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.add-block-btn:hover { border-color: #16A34A; color: #16A34A; background: #ECFDF5; }
+.add-block-btn svg { width: 14px; height: 14px; }
+
+.block-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  z-index: 10;
+  min-width: 200px;
+}
+.block-menu.open { display: block; }
+
+.block-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  background: none;
+  width: 100%;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  color: #374151;
+  text-align: left;
+}
+.block-menu-item:hover { background: #F9FAFB; }
+
+.block-menu-item .bmi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.block-menu-item .bmi-icon svg { width: 16px; height: 16px; }
+
+.block-menu-item .bmi-label { font-weight: 500; }
+.block-menu-item .bmi-desc { font-size: 11px; color: #9CA3AF; }
+
+/* ── Dynamic blocks ── */
+.dynamic-block {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.dynamic-block .db-delete {
+  display: none;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #EF4444;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  z-index: 5;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.admin-mode .dynamic-block:hover .db-delete { display: flex; }
+
+.dynamic-block .db-drag {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: -28px;
+  transform: translateY(-50%);
+  color: #D1D5DB;
+  cursor: grab;
+}
+.admin-mode .dynamic-block:hover .db-drag { display: block; }
+.db-drag svg { width: 16px; height: 16px; }
+
+/* ── Inner block elements ── */
+.db-element {
+  position: relative;
+  margin-bottom: 12px;
+}
+.db-element:last-of-type { margin-bottom: 0; }
+
+.db-element .db-el-delete {
+  display: none;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #EF4444;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  z-index: 5;
+}
+.admin-mode .db-element:hover .db-el-delete { display: flex; }
+
+/* Inner add element button */
+.db-add-inner {
+  display: none;
+  margin-top: 10px;
+  padding: 6px 0;
+  text-align: center;
+}
+.admin-mode .db-add-inner { display: block; }
+
+.db-add-inner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border: 1px dashed #D1D5DB;
+  border-radius: 6px;
+  background: #fff;
+  color: #9CA3AF;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.db-add-inner-btn:hover { border-color: #16A34A; color: #16A34A; }
+.db-add-inner-btn svg { width: 12px; height: 12px; }
+
+.inner-block-menu {
+  display: none;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  z-index: 10;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: 260px;
+}
+.inner-block-menu.open { display: flex; }
+
+.ibm-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  color: #374151;
+  width: calc(50% - 2px);
+}
+.ibm-btn:hover { background: #F9FAFB; }
+.ibm-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ── Image controls ── */
+.img-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.img-wrap img {
+  display: block;
+  border-radius: 8px;
+}
+
+.img-toolbar {
+  display: none;
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1F2937;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 2px;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.admin-mode .img-wrap:hover .img-toolbar { display: flex; }
+
+.img-tb-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9CA3AF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.img-tb-btn:hover { background: #374151; color: #fff; }
+.img-tb-btn.active { background: #374151; color: #fff; }
+.img-tb-btn svg { width: 14px; height: 14px; }
+
+.img-tb-sep {
+  width: 1px;
+  height: 20px;
+  background: #374151;
+  margin: 5px 2px;
+}
+
+/* Image sizing */
+.img-wrap.size-small img { max-width: 40%; }
+.img-wrap.size-medium img { max-width: 70%; }
+.img-wrap.size-full img { max-width: 100%; }
+
+/* Image alignment */
+.db-element.align-left { text-align: left; }
+.db-element.align-center { text-align: center; }
+.db-element.align-right { text-align: right; }
+
+/* Image resize handle */
+.img-resize-handle {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  background: #16A34A;
+  border-radius: 4px 0 8px 0;
+  display: none;
+}
+.admin-mode .img-wrap:hover .img-resize-handle { display: block; }
+
+/* ── Diagnóstico R1 dinâmico ── */
+.diag-pillar-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.diag-pillar-card.primary {
+  border: 2px solid #16A34A;
+}
+.diag-pillar-letter {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: #2563EB;
+  background: #EFF6FF;
+}
+.diag-pillar-info { flex: 1; }
+.diag-pillar-title { font-size: 15px; font-weight: 700; color: #111827; }
+.diag-pillar-desc { font-size: 12px; color: #6B7280; margin-top: 2px; }
+.diag-pillar-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #16A34A;
+  background: #DCFCE7;
+  padding: 2px 10px;
+  border-radius: 6px;
+  margin-left: 8px;
+}
+.diag-subpain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+.diag-subpain-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.diag-subpain-text { font-size: 14px; color: #374151; }
+.diag-impact-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+.diag-impact-title { font-size: 15px; font-weight: 700; color: #111827; }
+.diag-impact-subtitle { font-size: 12px; color: #9CA3AF; margin-top: 2px; }
+.diag-impact-bar-wrap {
+  height: 8px;
+  background: #E5E7EB;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 10px;
+  position: relative;
+}
+.diag-impact-bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+.diag-impact-pct {
+  font-size: 13px;
+  font-weight: 700;
+  color: #374151;
+  text-align: right;
+  margin-top: 4px;
+}
+.diag-question-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+.diag-question-label { font-size: 14px; color: #374151; }
+.diag-question-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.diag-badge-na { background: #F3F4F6; color: #9CA3AF; }
+.diag-badge-raro { background: #DCFCE7; color: #16A34A; }
+.diag-badge-asvezes { background: #FEF3C7; color: #92400E; }
+.diag-badge-frequente { background: #FED7AA; color: #C2410C; }
+.diag-badge-tododia { background: #FEE2E2; color: #991B1B; }
+
+/* ── Floating text toolbar ── */
+.floating-text-toolbar {
+  display: none;
+  position: absolute;
+  z-index: 300;
+  background: #1F2937;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 2px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  align-items: center;
+}
+
+/* ── Responsive ── */
+/* ── Welcome Fullscreen ── */
+.welcome-full {
+  position: relative;
+  min-height: calc(100vh - 52px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F3F4F6;
+  padding: 40px 48px;
+  overflow: hidden;
+}
+.welcome-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 56px;
+  max-width: 1100px;
+  width: 100%;
+  align-items: center;
+}
+.welcome-left {
+  display: flex;
+  flex-direction: column;
+}
+.welcome-logos {
+  display: flex;
+  align-items: center;
+  margin-bottom: 32px;
+}
+.welcome-title {
+  font-size: 36px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+.welcome-text {
+  font-size: 16px;
+  color: #374151;
+  line-height: 1.7;
+  margin-bottom: 32px;
+}
+.welcome-contact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.welcome-contact-card .contact-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.welcome-contact-card .contact-info {
+  flex: 1;
+}
+.welcome-contact-card .contact-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+.welcome-contact-card .contact-role {
+  font-size: 12px;
+  color: #6B7280;
+}
+.welcome-contact-card .contact-actions {
+  display: flex;
+  gap: 8px;
+}
+.welcome-contact-card .contact-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  font-family: inherit;
+}
+.welcome-contact-card .contact-actions button:hover {
+  background: #F9FAFB;
+}
+.welcome-contact-card .contact-actions svg {
+  width: 14px;
+  height: 14px;
+}
+
+.welcome-right {
+  display: flex;
+  flex-direction: column;
+}
+.welcome-video-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+  margin-bottom: 20px;
+}
+.welcome-cta-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.welcome-confirm-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #16A34A;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.welcome-confirm-btn:hover {
+  background: #15803D;
+}
+.welcome-cta-meta {
+  font-size: 13px;
+  color: #6B7280;
+}
+.welcome-confirmed-area {
+  text-align: center;
+  padding: 12px 0;
+}
+
+@media (max-width: 768px) {
+  .header-left span.brand-text { display: none; }
+  .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+  .col-sidebar { display: none; }
+  .main { padding: 24px 16px; }
+  .hero { padding: 32px 16px 0; }
+  .contact-actions { flex-direction: column; }
+  .welcome-full { padding: 24px 16px; }
+  .welcome-grid { grid-template-columns: 1fr; gap: 32px; }
+  .welcome-title { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN SCREEN ════ -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <img src="fotos/logorabbot.png" alt="Rabbot" style="width:64px;height:64px;object-fit:contain;margin-bottom:20px;">
+    <h1>Jornada Champion</h1>
+    <p>Selecione seu perfil para continuar</p>
+    <div class="login-roles">
+      <button class="login-role-btn" id="login-ae">
+        <div class="login-role-icon" style="background:#DBEAFE;color:#2563EB;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <div>
+          <div class="role-name">Account Executive</div>
+          <div class="role-desc">Gerencie portais e conteúdos dos champions</div>
+        </div>
+      </button>
+      <button class="login-role-btn" id="login-champion">
+        <div class="login-role-icon" style="background:#DCFCE7;color:#16A34A;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <div class="role-name">Champion</div>
+          <div class="role-desc">Acesse o portal da sua jornada</div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ AE DASHBOARD ════ -->
+<div class="ae-dashboard" id="ae-dashboard">
+  <div class="ae-header">
+    <div class="ae-header-left">
+      <img src="fotos/logorabbot.png" alt="Rabbot" style="width:40px;height:40px;object-fit:contain;">
+      <span>Jornada Champion</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:12px;color:#6B7280;">Igor Oliveira</span>
+      <button class="btn-header" id="ae-logout-btn" style="font-size:12px;padding:4px 12px;">Sair</button>
+    </div>
+  </div>
+  <div class="ae-body">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <h2>Meus portais</h2>
+      <button class="btn-primary" id="new-portal-btn" style="font-size:13px;padding:8px 16px;background:#16A34A;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo portal
+      </button>
+    </div>
+    <p class="ae-sub">Gerencie os portais dos seus champions</p>
+    <div class="portal-list" id="portal-grid">
+      <div class="portal-row" data-portal="transmaion" data-stage="2">
+        <div style="min-width:180px;"><div class="pc-company">Transmaion</div><div class="pc-champion">Marcos · Dir. Operações</div></div>
+        <div class="pipeline-wrap"><span class="pip-stage-label"></span><div class="pipeline"></div></div>
+        <div class="pc-date">28 abr</div>
+        <div class="pc-actions"><button class="pc-actions-btn" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('open')">···</button><div class="pc-actions-menu"><button>Editar portal</button><button>Duplicar</button><button>Exportar PDF</button><button class="danger">Arquivar</button></div></div>
+      </div>
+      <div class="portal-row" data-portal="logbrasil" data-stage="3">
+        <div style="min-width:180px;"><div class="pc-company">LogBrasil</div><div class="pc-champion">Patricia Santos · Dir. Operações</div></div>
+        <div class="pipeline-wrap"><span class="pip-stage-label"></span><div class="pipeline"></div></div>
+        <div class="pc-date">22 abr</div>
+        <div class="pc-actions"><button class="pc-actions-btn" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('open')">···</button><div class="pc-actions-menu"><button>Editar portal</button><button>Duplicar</button><button>Exportar PDF</button><button class="danger">Arquivar</button></div></div>
+      </div>
+      <div class="portal-row" data-portal="transnorte" data-stage="0">
+        <div style="min-width:180px;"><div class="pc-company">TransNorte</div><div class="pc-champion">Ricardo Lima · Ger. Frota</div></div>
+        <div class="pipeline-wrap"><span class="pip-stage-label"></span><div class="pipeline"></div></div>
+        <div class="pc-date">02 mai</div>
+        <div class="pc-actions"><button class="pc-actions-btn" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('open')">···</button><div class="pc-actions-menu"><button>Editar portal</button><button>Duplicar</button><button>Exportar PDF</button><button class="danger">Arquivar</button></div></div>
+      </div>
+      <div class="portal-row" data-portal="expressocentral" data-stage="4">
+        <div style="min-width:180px;"><div class="pc-company">Expresso Central</div><div class="pc-champion">Ana Carvalho · Gerente Adm</div></div>
+        <div class="pipeline-wrap"><span class="pip-stage-label"></span><div class="pipeline"></div></div>
+        <div class="pc-date">10 abr</div>
+        <div class="pc-actions"><button class="pc-actions-btn" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('open')">···</button><div class="pc-actions-menu"><button>Editar portal</button><button>Duplicar</button><button>Exportar PDF</button><button class="danger">Arquivar</button></div></div>
+      </div>
+      <div class="portal-row" data-portal="rodosul" data-stage="1">
+        <div style="min-width:180px;"><div class="pc-company">Rodoviário Sul</div><div class="pc-champion">Marcos Ferreira · Coord. Compras</div></div>
+        <div class="pipeline-wrap"><span class="pip-stage-label"></span><div class="pipeline"></div></div>
+        <div class="pc-date">05 abr</div>
+        <div class="pc-actions"><button class="pc-actions-btn" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('open')">···</button><div class="pc-actions-menu"><button>Editar portal</button><button>Duplicar</button><button>Exportar PDF</button><button class="danger">Arquivar</button></div></div>
+      </div>
+    </div>
+
+    <!-- Paginação -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;">
+      <span style="font-size:12px;color:#9CA3AF;">Mostrando 1–5 de 12 portais</span>
+      <div style="display:flex;gap:4px;">
+        <button class="pg-btn pg-disabled" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="pg-btn pg-active">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">3</button>
+        <button class="pg-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ AE ACCOUNT DASHBOARD ════ -->
+<div class="ae-account-dash" id="ae-account-dash">
+  <div class="admin-bar visible" style="display:flex;">
+    <div class="admin-bar-left">
+      <button class="admin-back-btn" id="aad-back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polyline points="15 18 9 12 15 6"/></svg>
+        Voltar aos portais
+      </button>
+      <span class="badge-admin">ADMIN</span>
+      <span id="aad-account-name">Portal do Grupo Botuverá</span>
+    </div>
+    <div class="admin-bar-right">
+      <button class="admin-toggle-btn" id="aad-open-portal" style="background:#16A34A;border-color:#16A34A;">
+        Visão do Champion →
+      </button>
+    </div>
+  </div>
+  <div class="aad-body">
+    <div style="margin-bottom:24px;">
+      <h2 style="font-size:20px;font-weight:700;">Transmaion</h2>
+      <p style="font-size:13px;color:#6B7280;">Marcos · Diretor de Operações · Jornada iniciada em 28 abr 2026</p>
+    </div>
+
+    <div class="aad-grid">
+      <!-- Esquerda: etapas -->
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#6B7280;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:12px;">REUNIÕES</div>
+        <div class="aad-stages">
+          <div class="aad-stage-card">
+            <div class="aad-stage-icon" style="background:#DCFCE7;color:#16A34A;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <div class="aad-stage-info"><div class="aad-stage-name">Reunião 1 — Apresentação</div><div class="aad-stage-desc">Apresentação da Rabbot e diagnóstico inicial · 28 abr</div></div>
+            <span class="aad-stage-badge done">Concluída</span>
+          </div>
+          <div class="aad-stage-card">
+            <div class="aad-stage-icon" style="background:#DBEAFE;color:#2563EB;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <div class="aad-stage-info"><div class="aad-stage-name">Reunião 2 — Mapeamento operacional</div><div class="aad-stage-desc">Mapeamento técnico da frota · 12 mai</div></div>
+            <span class="aad-stage-badge scheduled">12 mai · Agendada</span>
+          </div>
+          <div class="aad-stage-card locked">
+            <div class="aad-stage-icon" style="background:#F3F4F6;color:#9CA3AF;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 12l-4 4-4-4"/><path d="M12 8v8"/></svg></div>
+            <div class="aad-stage-info"><div class="aad-stage-name">Reunião 3 — Escopo da solução</div><div class="aad-stage-desc">Validação de escopo e ROI</div></div>
+            <span class="aad-stage-badge blocked">Pendente</span>
+          </div>
+          <div class="aad-stage-card locked">
+            <div class="aad-stage-icon" style="background:#F3F4F6;color:#9CA3AF;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+            <div class="aad-stage-info"><div class="aad-stage-name">Reunião 4 — Blitz operacional</div><div class="aad-stage-desc">Operação real na plataforma</div></div>
+            <span class="aad-stage-badge blocked">Pendente</span>
+          </div>
+          <div class="aad-stage-card locked">
+            <div class="aad-stage-icon" style="background:#F3F4F6;color:#9CA3AF;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <div class="aad-stage-info"><div class="aad-stage-name">Reunião 5 — Proposta</div><div class="aad-stage-desc">Proposta comercial final</div></div>
+            <span class="aad-stage-badge blocked">Pendente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direita: resumo -->
+      <div class="aad-sidebar">
+        <div class="card">
+          <div style="font-size:12px;font-weight:700;color:#6B7280;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:12px;">RESUMO DA CONTA</div>
+          <div class="aad-stat-grid">
+            <div class="aad-stat"><div class="val">87</div><div class="lbl">Veículos</div></div>
+            <div class="aad-stat"><div class="val">R$ 2.340</div><div class="lbl">Custo/veíc.</div></div>
+            <div class="aad-stat"><div class="val">71%</div><div class="lbl">Disponibilidade</div></div>
+            <div class="aad-stat"><div class="val">12</div><div class="lbl">Pessoas ADM</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:12px;font-weight:700;color:#6B7280;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:10px;">PRÓXIMA REUNIÃO</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:2px;">Mapeamento operacional</div>
+          <div style="font-size:12px;color:#6B7280;margin-bottom:12px;">12 mai · 14h00 — 15h30 · Online</div>
+          <button class="btn-outline" style="width:100%;justify-content:center;font-size:12px;">Abrir convite</button>
+        </div>
+
+        <div class="card">
+          <div style="font-size:12px;font-weight:700;color:#6B7280;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:10px;">EQUIPE</div>
+          <div style="font-size:13px;color:#374151;line-height:1.8;">
+            <strong>Champion:</strong> Marcos<br>
+            <strong>Time:</strong> Júlia, Marcos, Camila<br>
+            <strong>Rabbot:</strong> Igor, Matheus
+          </div>
+        </div>
+
+        <button class="btn-primary" id="aad-open-portal-2" style="width:100%;justify-content:center;padding:12px;">
+          Editar portal do Champion →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ PORTAL WRAPPER (champion + admin) ════ -->
+<div id="portal-view" style="display:none;">
+
+<!-- Admin bar -->
+<div class="admin-bar" id="admin-bar">
+  <div class="admin-bar-left">
+    <button class="admin-back-btn" id="admin-back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polyline points="15 18 9 12 15 6"/></svg>
+      Voltar aos portais
+    </button>
+    <span class="badge-admin">ADMIN</span>
+    <span>Portal do Grupo Botuverá</span>
+  </div>
+  <div class="admin-bar-right">
+    <button class="admin-toggle-btn" id="save-portal-btn" style="background:#16A34A;border-color:#16A34A;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Salvar
+    </button>
+    <button class="admin-toggle-btn" id="preview-toggle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Visão do champion
+    </button>
+  </div>
+</div>
+
+<!-- ════ HEADER ════ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-pair">
+      <img src="fotos/logorabbot.png" alt="Rabbot" style="width:56px;height:56px;object-fit:contain;">
+    </div>
+    <span style="width:1px;height:28px;background:#E5E7EB;"></span>
+    <span class="brand-text">Portal do Grupo Botuverá</span>
+  </div>
+  <div class="header-right" style="position:relative;">
+<button class="btn-header btn-share" id="share-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      Compartilhar
+    </button>
+    <div class="steps-panel" id="steps-panel">
+      <p style="font-size:14px;font-weight:700;margin-bottom:14px;color:#111827;">Próximos passos</p>
+      <div class="step-item active" id="step-apresentacao">
+        <div class="step-dot gray" id="step-dot-apresentacao"></div>
+        <div class="step-info">
+          <div class="step-name">Apresentação da Rabbot</div>
+          <div class="step-meta">12 mai · 14h00 — 15h30 · Online</div>
+          <div id="step-status-apresentacao">
+            <button class="btn-primary" style="font-size:11px;padding:4px 12px;margin-top:6px;" id="step-confirm-btn">Confirmar presença</button>
+          </div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-dot gray"></div>
+        <div class="step-info">
+          <div class="step-name">Mapeamento operacional</div>
+          <div class="step-meta">A agendar após a apresentação</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-dot gray"></div>
+        <div class="step-info">
+          <div class="step-name">Escopo da solução</div>
+          <div class="step-meta">A agendar</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-dot gray"></div>
+        <div class="step-info">
+          <div class="step-name">Blitz operacional</div>
+          <div class="step-meta">A agendar</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-dot gray"></div>
+        <div class="step-info">
+          <div class="step-name">Proposta</div>
+          <div class="step-meta">A agendar</div>
+        </div>
+      </div>
+    </div>
+    <div class="share-modal" id="share-modal">
+      <p style="font-size:13px;font-weight:600;margin-bottom:10px;color:#111827;">Compartilhar portal</p>
+      <div class="share-input-row">
+        <input type="text" id="share-link" class="share-input" value="" readonly>
+        <button class="share-copy-btn" id="copy-btn">Copiar</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ════ WELCOME FULLSCREEN ════ -->
+<div class="welcome-full" id="welcome-full">
+  <div class="welcome-grid">
+    <!-- ESQUERDA -->
+    <div class="welcome-left">
+      <div class="welcome-logos">
+        <img src="fotos/logorabbot.png" alt="Rabbot" style="width:80px;height:80px;object-fit:contain;">
+        <span style="width:1px;height:40px;background:#D1D5DB;margin:0 16px;"></span>
+        <img src="FotosAE/logo.webp" alt="Grupo Botuverá" style="width:80px;height:80px;object-fit:contain;">
+      </div>
+      <h1 class="welcome-title">Olá, Higor Sudário.</h1>
+      <p class="welcome-text">
+        Sabemos que sua operação não para.<br>
+        Antes da nossa conversa, preparamos algo<br>
+        especial para você. Vai levar menos de 2 minutos.
+      </p>
+      <div class="welcome-contact-card">
+        <img class="contact-avatar" src="FotosAE/matheussocchetti.png" alt="Matheus Socchetti" style="object-fit:cover;">
+        <div class="contact-info">
+          <div class="contact-name">Matheus Socchetti</div>
+          <div class="contact-role">Account Executive · Rabbot</div>
+        </div>
+        <div class="contact-actions">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- DIREITA -->
+    <div class="welcome-right">
+      <div class="welcome-video-wrap">
+        <video width="100%" autoplay muted playsinline controls style="display:block;border-radius:12px;">
+          <source src="fotos/manifesto.mp4" type="video/mp4">
+          Seu navegador não suporta vídeo.
+        </video>
+      </div>
+      <div class="welcome-cta-area">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 28px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span style="font-size:15px;font-weight:600;color:#111827;">Nossa agenda está marcada para quarta-feira, 13/05/2026, às 15h</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MAIN (other tabs hidden) ════ -->
+<main class="main" style="display:none;">
+
+  <!-- tab-welcome placeholder for JS compatibility -->
+  <section class="tab-content" id="tab-welcome" style="display:none;"></section>
+
+  <!-- ── TAB: Apresentação ── -->
+  <section class="tab-content" id="tab-r1">
+
+    <!-- Intro -->
+    <div style="margin-bottom:24px;">
+      <h1 class="section-title">Marcos, valeu pelo papo!</h1>
+      <p style="font-size:14px;color:#374151;line-height:1.7;margin-top:8px;">
+        Foi muito bom te conhecer e entender o dia a dia da Transmaion. Aqui está a gravação e um resumo de tudo que conversamos.
+      </p>
+    </div>
+
+    <div class="card" style="padding:14px 16px;margin-bottom:28px;display:flex;align-items:center;gap:14px;">
+      <div style="width:40px;height:40px;border-radius:10px;background:#F3F4F6;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#6B7280;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:#111827;">Gravação da reunião</div>
+        <div style="font-size:12px;color:#9CA3AF;">28 abr · 52 min</div>
+      </div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+
+    <!-- Two-col layout -->
+    <div class="two-col">
+      <div class="col-content">
+
+        <!-- 1. Sobre a Rabbot -->
+        <div id="sec-rabbot" class="mb-32">
+          <div class="block-label">SOBRE A RABBOT</div>
+          <div class="block-title">Quem somos</div>
+          <p style="font-size:14px;color:#374151;line-height:1.7;margin-top:8px;margin-bottom:16px;">
+            Plataforma de gestão de frota pesada. <strong>60 mil caminhões</strong> na plataforma · <strong>8 anos</strong> de operação · <strong>Bradesco</strong> entre os investidores.
+          </p>
+
+          <div style="font-size:11px;font-weight:700;color:#6B7280;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:12px;">AS 3 DOENÇAS CRÔNICAS DO TRANSPORTE</div>
+          <div class="grid-3" style="margin-bottom:20px;">
+            <div class="card">
+              <div style="font-size:11px;font-weight:700;color:#EF4444;letter-spacing:0.04em;margin-bottom:8px;">D · DISPONIBILIDADE</div>
+              <div style="font-size:14px;font-weight:700;margin-bottom:6px;">Veículo parado é receita perdida.</div>
+              <p style="font-size:12px;color:#6B7280;line-height:1.5;">Transportadoras não enxergam quais veículos estão parados ou se dá pra contar com eles no próximo planejamento.</p>
+            </div>
+            <div class="card">
+              <div style="font-size:11px;font-weight:700;color:#EF4444;letter-spacing:0.04em;margin-bottom:8px;">M · MANUTENÇÃO</div>
+              <div style="font-size:14px;font-weight:700;margin-bottom:6px;">90% ainda no papel e no WhatsApp.</div>
+              <p style="font-size:12px;color:#6B7280;line-height:1.5;">Mesmo com ERP e TMS, a operação acontece em planilha e grupo de WhatsApp. Sem fonte da verdade.</p>
+            </div>
+            <div class="card">
+              <div style="font-size:11px;font-weight:700;color:#EF4444;letter-spacing:0.04em;margin-bottom:8px;">A · AQUISIÇÃO DE PEÇAS</div>
+              <div style="font-size:14px;font-weight:700;margin-bottom:6px;">Peça errada paralisa o caminhão.</div>
+              <p style="font-size:12px;color:#6B7280;line-height:1.5;">Compra errada ou atraso multiplica o tempo de veículo parado.</p>
+            </div>
+          </div>
+
+          <div style="font-size:11px;font-weight:700;color:#6B7280;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:12px;">QUANTO ISSO CUSTA HOJE</div>
+          <div class="grid-5" style="align-items:stretch;margin-bottom:16px;">
+            <div class="card" style="background:#FEF2F2;border-color:#FECACA;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;">
+              <div style="font-size:9px;font-weight:700;color:#EF4444;letter-spacing:0.04em;margin-bottom:6px;">D · DISPONIBILIDADE</div>
+              <div style="font-size:20px;font-weight:700;line-height:1.2;">R$ 1.500<span style="font-size:11px;font-weight:400;color:#6B7280;">/dia</span></div>
+              <div style="font-size:10px;color:#6B7280;margin-top:3px;">caminhão parado</div>
+            </div>
+            <div class="card" style="background:#FEF2F2;border-color:#FECACA;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;">
+              <div style="font-size:9px;font-weight:700;color:#EF4444;letter-spacing:0.04em;margin-bottom:6px;">M · MANUTENÇÃO</div>
+              <div style="font-size:20px;font-weight:700;line-height:1.2;">3 a 6 <span style="font-size:11px;font-weight:400;color:#6B7280;">dias</span></div>
+              <div style="font-size:10px;color:#6B7280;margin-top:3px;">do problema à liberação</div>
+            </div>
+            <div class="card" style="background:#FEF2F2;border-color:#FECACA;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;">
+              <div style="font-size:9px;font-weight:700;color:#EF4444;letter-spacing:0.04em;margin-bottom:6px;">M · MANUTENÇÃO</div>
+              <div style="font-size:20px;font-weight:700;line-height:1.2;">3x <span style="font-size:11px;font-weight:400;color:#6B7280;">mais caro</span></div>
+              <div style="font-size:10px;color:#6B7280;margin-top:3px;">preventiva vira corretiva</div>
+            </div>
+            <div class="card" style="background:#FEF2F2;border-color:#FECACA;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;">
+              <div style="font-size:9px;font-weight:700;color:#EF4444;letter-spacing:0.04em;margin-bottom:6px;">A · PEÇAS</div>
+              <div style="font-size:20px;font-weight:700;line-height:1.2;">+15<span style="font-size:11px;font-weight:400;color:#6B7280;">%</span></div>
+              <div style="font-size:10px;color:#6B7280;margin-top:3px;">na compra sem competitividade</div>
+            </div>
+            <div class="card" style="background:#FEF2F2;border-color:#FECACA;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;">
+              <div style="font-size:9px;font-weight:700;color:#EF4444;letter-spacing:0.04em;margin-bottom:6px;">A · ALMOXARIFADO</div>
+              <div style="font-size:20px;font-weight:700;line-height:1.2;">20<span style="font-size:11px;font-weight:400;color:#6B7280;">%</span> diverg.</div>
+              <div style="font-size:10px;color:#6B7280;margin-top:3px;">estoque registrado vs real</div>
+            </div>
+          </div>
+
+          <div style="background:#ECFDF5;border:1px solid #BBF7D0;border-radius:12px;padding:16px 24px;display:flex;align-items:center;gap:24px;">
+            <span style="font-size:12px;font-weight:800;color:#16A34A;letter-spacing:0.05em;">COM RABBOT</span>
+            <span style="width:1px;height:28px;background:#BBF7D0;"></span>
+            <div style="display:flex;align-items:baseline;gap:4px;"><span style="font-size:22px;font-weight:700;color:#16A34A;">+10%</span><span style="font-size:13px;color:#374151;">disponibilidade</span></div>
+            <div style="display:flex;align-items:baseline;gap:4px;"><span style="font-size:22px;font-weight:700;color:#16A34A;">−15%</span><span style="font-size:13px;color:#374151;">corretivas</span></div>
+            <div style="display:flex;align-items:baseline;gap:4px;"><span style="font-size:22px;font-weight:700;color:#16A34A;">−6%</span><span style="font-size:13px;color:#374151;">custo peças</span></div>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- 2. Pré-diagnóstico Transmaion -->
+        <div id="sec-diagnostico" class="mb-32">
+          <div class="block-label">PRÉ-DIAGNÓSTICO</div>
+          <div class="block-title">Retrato da Transmaion</div>
+          <p class="block-sub">Principais dados que levantamos na nossa conversa.</p>
+
+          <div class="grid-4" style="margin-bottom:24px;">
+            <div class="card">
+              <div class="detail-label">Frota</div>
+              <div class="stat-big">87 <span class="stat-unit">veículos</span></div>
+              <div class="detail-note">Ativa · cavalos + truck</div>
+            </div>
+            <div class="card">
+              <div class="detail-label">Custo de manutenção</div>
+              <div class="stat-big">R$ 2.340<span class="stat-unit">/veíc.</span></div>
+              <div class="detail-note">Meta: R$ 1.800</div>
+            </div>
+            <div class="card">
+              <div class="detail-label">Disponibilidade</div>
+              <div class="stat-big">71<span class="stat-unit">%</span></div>
+              <div class="detail-note">Meta: 85%</div>
+            </div>
+            <div class="card">
+              <div class="detail-label">Time ADM</div>
+              <div class="stat-big">12 <span class="stat-unit">pessoas</span></div>
+              <div class="detail-note">Manutenção, compras, programação</div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;font-weight:700;color:#6B7280;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:12px;">O QUE VOCÊS NOS CONTARAM</div>
+          <div class="grid-3" style="margin-bottom:24px;">
+            <div class="card">
+              <span class="badge-green">Disponibilidade</span>
+              <p class="quote-text">"A programação liga pro motorista pra saber o status. A decisão de alocação é feita no escuro."</p>
+              <div class="quote-author">Marcos · Frota</div>
+            </div>
+            <div class="card">
+              <span class="badge-green">Manutenção</span>
+              <p class="quote-text">"Preventivas vencem sem alerta. Quando a equipe descobre, o caminhão já passou do prazo."</p>
+              <div class="quote-author">Júlia · Manutenção</div>
+            </div>
+            <div class="card">
+              <span class="badge-green">Peças</span>
+              <p class="quote-text">"Cotação por WhatsApp, fornecedores comparados na régia. Peça errada ou demorada = caminhão parado."</p>
+              <div class="quote-author">Camila · Compras</div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;font-weight:700;color:#6B7280;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:12px;">SEU PROCESSO ATUAL</div>
+          <div class="flow">
+            <div class="flow-step">Entrada</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Checklist</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Pátio / Disponível</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Manutenção</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Peças / Estoque</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Em Rota</div>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- 2b. Diagnóstico R1 (dinâmico) -->
+        <div id="sec-diagnostico-r1" class="mb-32" style="display:none;">
+          <div class="block-label">DIAGNÓSTICO R1</div>
+
+          <!-- Pillar cards -->
+          <div id="diag-pillars" class="grid-2" style="margin-bottom:16px;"></div>
+
+          <!-- Sub-pain bullets -->
+          <div id="diag-subpains" style="margin-bottom:24px;"></div>
+
+          <hr class="divider">
+
+          <!-- Impacto no dia a dia -->
+          <div class="block-label" style="margin-top:24px;">IMPACTO NO DIA A DIA</div>
+
+          <!-- Category cards with progress -->
+          <div id="diag-impact-categories" style="margin-bottom:16px;"></div>
+
+          <!-- Personal questions with answers -->
+          <div id="diag-impact-questions"></div>
+        </div>
+
+        <!-- Pendente R1 (shown to AE when data is empty) -->
+        <div id="sec-diagnostico-r1-pendente" class="mb-32" style="display:none;">
+          <div class="block-label">DIAGNÓSTICO R1</div>
+          <div class="card" style="padding:24px;text-align:center;">
+            <div style="font-size:14px;font-weight:600;color:#9CA3AF;">Pendente resposta da R1</div>
+            <p style="font-size:12px;color:#D1D5DB;margin-top:6px;">O champion ainda não preencheu o diagnóstico durante a reunião.</p>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- 3. Depoimentos -->
+        <div id="sec-depoimentos" class="mb-32">
+          <div class="block-label">O QUE FALAM SOBRE A RABBOT</div>
+          <div class="block-title">Quem já usa, recomenda</div>
+          <p class="block-sub">Depoimentos de gestores de frota que passaram pelo mesmo processo.</p>
+
+          <div class="grid-2">
+            <div class="testimonial-card">
+              <p class="testimonial-quote">"Antes da Rabbot, a gente perdia 2 dias só pra consolidar os dados de manutenção. Hoje é em tempo real."</p>
+              <div class="testimonial-author">
+                <div class="testimonial-avatar">RL</div>
+                <div>
+                  <div class="testimonial-name">Ricardo Lima</div>
+                  <div class="testimonial-role">Gerente de Frota · TransNorte</div>
+                </div>
+              </div>
+            </div>
+            <div class="testimonial-card">
+              <p class="testimonial-quote">"A disponibilidade subiu de 72% pra 86% em 4 meses. O time de manutenção finalmente tem previsibilidade."</p>
+              <div class="testimonial-author">
+                <div class="testimonial-avatar">PS</div>
+                <div>
+                  <div class="testimonial-name">Patricia Santos</div>
+                  <div class="testimonial-role">Diretora de Operações · LogBrasil</div>
+                </div>
+              </div>
+            </div>
+            <div class="testimonial-card">
+              <p class="testimonial-quote">"Cotação de peças que levava 3 horas agora leva 15 minutos. E com mais fornecedores na comparação."</p>
+              <div class="testimonial-author">
+                <div class="testimonial-avatar">MF</div>
+                <div>
+                  <div class="testimonial-name">Marcos Ferreira</div>
+                  <div class="testimonial-role">Coord. de Compras · Rodoviário Sul</div>
+                </div>
+              </div>
+            </div>
+            <div class="testimonial-card">
+              <p class="testimonial-quote">"A gente achava que ia ser difícil de implantar. Em 3 semanas já estava rodando com 100% da frota."</p>
+              <div class="testimonial-author">
+                <div class="testimonial-avatar">AC</div>
+                <div>
+                  <div class="testimonial-name">Ana Carvalho</div>
+                  <div class="testimonial-role">Gerente Adm · Expresso Central</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Próxima etapa -->
+        <div id="sec-proximo"></div>
+        <p style="font-size:14px;color:#374151;line-height:1.7;margin-bottom:20px;">
+          Na nossa próxima agenda, vamos realizar um <strong>mapeamento operacional da Transmaion</strong>, mais técnico, para já iniciar as primeiras configurações e ter a plataforma personalizada e pronta para o uso.
+        </p>
+
+        <div class="card" style="text-align:center;padding:28px 20px;">
+          <p style="font-size:15px;font-weight:600;color:#111827;">Mapeamento operacional · 12 de Maio de 2026, às 14h</p>
+          <p style="font-size:13px;color:#6B7280;margin-top:6px;">Marcos, Júlia, Camila (Transmaion) · Igor, Matheus (Rabbot) · Online</p>
+          <a href="#" class="remarcar-link-2" style="font-size:13px;color:#9CA3AF;margin-top:8px;display:inline-block;">Clique aqui para remarcar</a>
+        </div>
+
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-sidebar">
+        <div class="col-sidebar-inner">
+          <ul class="sidebar-nav" id="sidebar-nav">
+            <li class="active" data-target="sec-rabbot">Sobre a Rabbot</li>
+            <li data-target="sec-diagnostico">Pré-diagnóstico Transmaion</li>
+            <li data-target="sec-depoimentos">O que falam sobre a Rabbot?</li>
+            <li data-target="sec-proximo">Próximo passo</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── TAB: Mapeamento operacional ── -->
+  <section class="tab-content" id="tab-r2">
+
+    <div style="margin-bottom:24px;">
+      <h1 class="section-title">Mapeamento operacional</h1>
+      <p style="font-size:14px;color:#374151;line-height:1.7;margin-top:8px;">
+        Marcos, na nossa conversa com a equipe conseguimos mapear todas as informações que precisamos para gerar uma plataforma inicial. Abaixo você pode acompanhar algumas funcionalidades presentes na Rabbot.
+      </p>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Vídeos de funcionalidades -->
+    <div class="mb-32">
+      <div class="block-label">FUNCIONALIDADES</div>
+      <div class="block-title">Conheça a plataforma</div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="background:#F3F4F6;height:160px;display:flex;align-items:center;justify-content:center;color:#9CA3AF;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:40px;height:40px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <div style="padding:14px 16px;">
+            <div style="font-size:14px;font-weight:600;">Indicadores</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:2px;">Dashboards com visão em tempo real da sua frota</div>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="background:#F3F4F6;height:160px;display:flex;align-items:center;justify-content:center;color:#9CA3AF;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:40px;height:40px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <div style="padding:14px 16px;">
+            <div style="font-size:14px;font-weight:600;">Automações</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:2px;">Alertas automáticos de preventiva e vencimentos</div>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="background:#F3F4F6;height:160px;display:flex;align-items:center;justify-content:center;color:#9CA3AF;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:40px;height:40px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <div style="padding:14px 16px;">
+            <div style="font-size:14px;font-weight:600;">Cotação de peças</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:2px;">Cotação centralizada com comparação de fornecedores</div>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="background:#F3F4F6;height:160px;display:flex;align-items:center;justify-content:center;color:#9CA3AF;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:40px;height:40px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <div style="padding:14px 16px;">
+            <div style="font-size:14px;font-weight:600;">Gestão de O.S.</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:2px;">Ordens de serviço do início ao fim, com histórico completo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Acesso à plataforma -->
+    <div class="mb-32">
+      <div class="block-label">SUA PLATAFORMA</div>
+      <div class="block-title">A Rabbot da Transmaion está pronta para uso</div>
+      <p style="font-size:14px;color:#374151;line-height:1.7;margin-top:8px;margin-bottom:20px;">
+        Configuramos a plataforma com base no que mapeamos. Acesse e explore — é o ambiente real, já com os dados da Transmaion.
+      </p>
+
+      <div class="card" style="background:#ECFDF5;border-color:#BBF7D0;padding:28px;display:flex;align-items:center;gap:24px;">
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:700;color:#111827;margin-bottom:6px;">Sua plataforma está no ar</div>
+          <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:16px;">Ambiente real, configurado com os dados da Transmaion. Explore no seu tempo.</p>
+          <a href="https://app-v3.rabbot.co/" target="_blank" class="btn-primary" style="font-size:13px;padding:10px 24px;text-decoration:none;display:inline-flex;background:#16A34A;">Acessar plataforma →</a>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:16px 20px;min-width:220px;">
+          <div style="font-size:10px;font-weight:700;color:#9CA3AF;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:8px;">Dados de acesso</div>
+          <div style="font-size:13px;color:#374151;margin-bottom:4px;"><strong>Login:</strong> marcos@transmaion.com</div>
+          <div style="font-size:13px;color:#374151;"><strong>Senha:</strong> marcos@R1234</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- ════ CALENDAR MODAL ════ -->
+<div class="modal-overlay" id="cal-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Reagendar reunião com Igor</h3>
+      <button class="modal-close" id="cal-close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="cal-nav">
+      <button id="cal-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <span id="cal-month-label"></span>
+      <button id="cal-next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div id="slots-area" style="display:none;">
+      <div class="slots-title" id="slots-title"></div>
+      <div class="slots-grid" id="slots-grid"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" id="cal-cancel">Cancelar</button>
+      <button class="btn-primary" id="cal-confirm" style="opacity:0.5;pointer-events:none;">Confirmar reagendamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer bar hidden in welcome mode -->
+<footer class="footer-bar" style="display:none;">
+  <div id="footer-content" style="display:flex;align-items:center;gap:16px;">
+    <span class="footer-text">Primeira Reunião — Apresentação da Rabbot · 12 mai, 14h</span>
+    <button class="btn-primary" id="footer-confirm-btn">Confirmar presença →</button>
+  </div>
+  <div id="footer-confirmed" style="display:none;align-items:center;gap:12px;">
+    <svg viewBox="0 0 24 24" fill="#16A34A" width="18" height="18" style="width:18px;height:18px;flex-shrink:0;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+    <span style="font-size:13px;font-weight:600;color:#16A34A;">Presença confirmada</span>
+    <span style="font-size:13px;color:#6B7280;">·</span>
+    <span class="footer-text" id="footer-date-confirmed">12 mai, 14h</span>
+    <span style="color:#E5E7EB;">|</span>
+    <a href="#" id="footer-remarcar" style="font-size:13px;color:#9CA3AF;">Remarcar</a>
+  </div>
+</footer>
+
+</div><!-- /portal-view -->
+
+<!-- ════ SCRIPT ════ -->
+<script>
+(function () {
+
+  // ── Screens ──
+  var loginScreen = document.getElementById('login-screen');
+  var aeDashboard = document.getElementById('ae-dashboard');
+  var aeAccountDash = document.getElementById('ae-account-dash');
+  var portalView = document.getElementById('portal-view');
+  var adminBar = document.getElementById('admin-bar');
+  var isAdmin = false;
+  var adminMode = true;
+
+  function showScreen(screen) {
+    loginScreen.style.display = 'none';
+    aeDashboard.style.display = 'none';
+    aeAccountDash.style.display = 'none';
+    portalView.style.display = 'none';
+    if (screen === 'login') loginScreen.style.display = 'flex';
+    if (screen === 'dashboard') aeDashboard.style.display = 'block';
+    if (screen === 'account') aeAccountDash.style.display = 'block';
+    if (screen === 'portal') portalView.style.display = 'block';
+  }
+
+  // Auto-iniciar na jornada do Champion (oculta login e portal AE)
+  isAdmin = false;
+  adminBar.classList.remove('visible');
+  portalView.classList.remove('admin-active');
+  document.body.classList.remove('admin-mode');
+  showScreen('portal');
+
+  // ── Welcome confirm button ──
+  var welcomeConfirmBtn = document.getElementById('welcome-confirm-btn');
+  var welcomeConfirmedArea = document.getElementById('welcome-confirmed-area');
+  if (welcomeConfirmBtn) {
+    welcomeConfirmBtn.addEventListener('click', function () {
+      welcomeConfirmBtn.parentElement.style.display = 'none';
+      welcomeConfirmedArea.style.display = 'block';
+    });
+  }
+
+  // ── Render pipelines ──
+  var stageNames = ['Boas-vindas', 'Apresentação', 'Mapeamento', 'Escopo', 'Blitz', 'Proposta'];
+  document.querySelectorAll('.pipeline-wrap').forEach(function (wrap) {
+    var row = wrap.closest('.portal-row');
+    var currentStage = parseInt(row.getAttribute('data-stage') || '0');
+    var pip = wrap.querySelector('.pipeline');
+    var label = wrap.querySelector('.pip-stage-label');
+    var html = '';
+    stageNames.forEach(function (name, i) {
+      var cls = i < currentStage ? 'done' : (i === currentStage ? 'current' : 'pending');
+      html += '<div class="pip-dot ' + cls + '"></div>';
+    });
+    pip.innerHTML = html;
+    label.textContent = stageNames[currentStage];
+  });
+
+  // ── Login ──
+  document.getElementById('login-ae').addEventListener('click', function () {
+    isAdmin = true;
+    showScreen('dashboard');
+  });
+
+  document.getElementById('login-champion').addEventListener('click', function () {
+    isAdmin = false;
+    adminBar.classList.remove('visible');
+    portalView.classList.remove('admin-active');
+    document.body.classList.remove('admin-mode');
+    showScreen('portal');
+  });
+
+  // ── AE Dashboard ──
+  // Click on portal row → account dashboard
+  document.querySelectorAll('.portal-row[data-portal]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      showScreen('account');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Account dashboard → back to list
+  document.getElementById('aad-back-btn').addEventListener('click', function () {
+    showScreen('dashboard');
+    window.scrollTo(0, 0);
+  });
+
+  // Account dashboard → open portal editor
+  function openPortalEditor() {
+    showScreen('portal');
+    adminBar.classList.add('visible');
+    portalView.classList.add('admin-active');
+    document.body.classList.add('admin-mode');
+    adminMode = true;
+    updatePreviewToggle();
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById('aad-open-portal').addEventListener('click', openPortalEditor);
+  document.getElementById('aad-open-portal-2').addEventListener('click', openPortalEditor);
+
+  // Account dashboard → stage cards are links to meetings (external)
+  document.querySelectorAll('.aad-stage-card:not(.locked)').forEach(function (card) {
+    card.addEventListener('click', function () {
+      alert('Abrindo reunião no sistema externo...');
+    });
+  });
+
+  // Portal admin bar → back to account dashboard
+  document.getElementById('admin-back-btn').addEventListener('click', function () {
+    showScreen('account');
+    adminBar.classList.remove('visible');
+    portalView.classList.remove('admin-active');
+    document.body.classList.remove('admin-mode');
+    window.scrollTo(0, 0);
+  });
+
+  document.getElementById('ae-logout-btn').addEventListener('click', function () {
+    showScreen('login');
+  });
+
+  // Close action menus on outside click
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.pc-actions')) {
+      document.querySelectorAll('.pc-actions-menu.open').forEach(function (m) { m.classList.remove('open'); });
+    }
+  });
+
+  // ── Preview toggle ──
+  var previewToggle = document.getElementById('preview-toggle');
+  function updatePreviewToggle() {
+    if (adminMode) {
+      previewToggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Visão do champion';
+      document.body.classList.add('admin-mode');
+    } else {
+      previewToggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Modo admin';
+      document.body.classList.remove('admin-mode');
+    }
+  }
+
+  document.getElementById('save-portal-btn').addEventListener('click', function () {
+    var btn = this;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><polyline points="20 6 9 17 4 12"/></svg> Salvo!';
+    setTimeout(function () {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Salvar';
+    }, 2000);
+  });
+
+  previewToggle.addEventListener('click', function () {
+    adminMode = !adminMode;
+    updatePreviewToggle();
+  });
+
+  // ── Tab toggles (admin) ──
+  document.querySelectorAll('.tab-toggle').forEach(function (toggle) {
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!document.body.classList.contains('admin-mode')) return;
+      toggle.classList.toggle('on');
+      var tabId = toggle.getAttribute('data-toggle-tab');
+      var tabBtn = document.querySelector('.tab-btn[data-tab="' + tabId + '"]');
+      var lockIcon = tabBtn.querySelector('.tab-icon-lock');
+      var ownIcon = tabBtn.querySelector('.tab-icon-own');
+      if (toggle.classList.contains('on')) {
+        tabBtn.classList.remove('tab-locked');
+        if (lockIcon && ownIcon) { lockIcon.style.display = 'none'; ownIcon.style.display = ''; }
+      } else {
+        tabBtn.classList.add('tab-locked');
+        tabBtn.classList.remove('active');
+        var panel = document.getElementById('tab-' + tabId);
+        if (panel) panel.classList.remove('visible');
+        if (lockIcon && ownIcon) { lockIcon.style.display = ''; ownIcon.style.display = 'none'; }
+      }
+      // Save to localStorage
+      saveTabStates();
+    });
+  });
+
+  function saveTabStates() {
+    var states = {};
+    document.querySelectorAll('.tab-toggle').forEach(function (t) {
+      states[t.getAttribute('data-toggle-tab')] = t.classList.contains('on');
+    });
+    localStorage.setItem('tabStates', JSON.stringify(states));
+  }
+
+  function loadTabStates() {
+    var saved = localStorage.getItem('tabStates');
+    if (!saved) return;
+    var states = JSON.parse(saved);
+    Object.keys(states).forEach(function (tabId) {
+      var toggle = document.querySelector('.tab-toggle[data-toggle-tab="' + tabId + '"]');
+      var tabBtn = document.querySelector('.tab-btn[data-tab="' + tabId + '"]');
+      if (toggle && tabBtn) {
+        var lockIcon = tabBtn.querySelector('.tab-icon-lock');
+        var ownIcon = tabBtn.querySelector('.tab-icon-own');
+        if (states[tabId]) {
+          toggle.classList.add('on');
+          tabBtn.classList.remove('tab-locked');
+          if (lockIcon && ownIcon) { lockIcon.style.display = 'none'; ownIcon.style.display = ''; }
+        } else {
+          toggle.classList.remove('on');
+          tabBtn.classList.add('tab-locked');
+          if (lockIcon && ownIcon) { lockIcon.style.display = ''; ownIcon.style.display = 'none'; }
+        }
+      }
+    });
+  }
+
+  loadTabStates();
+
+  // ── New portal placeholder ──
+  document.getElementById('new-portal-btn').addEventListener('click', function () {
+    alert('Funcionalidade de criar novo portal em breve!');
+  });
+
+  // ── Add block zones (injected between sections in admin mode) ──
+  var addBlockHTML = '<div class="add-block-zone">' +
+    '<div class="add-block-line"></div>' +
+    '<button class="add-block-btn" onclick="toggleBlockMenu(this)">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+    '</button>' +
+    '<div class="block-menu">' +
+      '<button class="block-menu-item" data-block-type="text">' +
+        '<div class="bmi-icon" style="background:#DBEAFE;color:#2563EB;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></div>' +
+        '<div><div class="bmi-label">Texto</div><div class="bmi-desc">Título, parágrafo ou nota</div></div>' +
+      '</button>' +
+      '<button class="block-menu-item" data-block-type="video">' +
+        '<div class="bmi-icon" style="background:#FEE2E2;color:#EF4444;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>' +
+        '<div><div class="bmi-label">Vídeo</div><div class="bmi-desc">Cole um link do YouTube ou Loom</div></div>' +
+      '</button>' +
+      '<button class="block-menu-item" data-block-type="link">' +
+        '<div class="bmi-icon" style="background:#DCFCE7;color:#16A34A;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>' +
+        '<div><div class="bmi-label">Link</div><div class="bmi-desc">Botão com link externo</div></div>' +
+      '</button>' +
+      '<button class="block-menu-item" data-block-type="image">' +
+        '<div class="bmi-icon" style="background:#FEF3C7;color:#D97706;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>' +
+        '<div><div class="bmi-label">Imagem</div><div class="bmi-desc">Upload de imagem ou print</div></div>' +
+      '</button>' +
+      '<button class="block-menu-item" data-block-type="divider">' +
+        '<div class="bmi-icon" style="background:#F3F4F6;color:#6B7280;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/></svg></div>' +
+        '<div><div class="bmi-label">Separador</div><div class="bmi-desc">Linha divisória entre seções</div></div>' +
+      '</button>' +
+    '</div>' +
+  '</div>';
+
+  // Inject add-block zones after each card/section inside tab-content (skip inside .no-add-blocks)
+  document.querySelectorAll('.tab-content .card, .tab-content .mb-32, .tab-content .mb-24, .tab-content hr.divider').forEach(function (el) {
+    if (el.closest('.no-add-blocks')) return;
+    if (el.classList.contains('no-add-blocks')) return;
+    el.insertAdjacentHTML('afterend', addBlockHTML);
+  });
+
+  window.toggleBlockMenu = function (btn) {
+    var menu = btn.nextElementSibling;
+    document.querySelectorAll('.block-menu.open').forEach(function (m) { if (m !== menu) m.classList.remove('open'); });
+    // Check if there's enough space below
+    var rect = btn.getBoundingClientRect();
+    var spaceBelow = window.innerHeight - rect.bottom;
+    if (spaceBelow < 280) {
+      menu.style.top = 'auto';
+      menu.style.bottom = 'calc(100% + 4px)';
+    } else {
+      menu.style.top = 'calc(100% + 4px)';
+      menu.style.bottom = 'auto';
+    }
+    menu.classList.toggle('open');
+  };
+
+  // Close menus on outside click
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.add-block-zone')) {
+      document.querySelectorAll('.block-menu.open').forEach(function (m) { m.classList.remove('open'); });
+    }
+  });
+
+  // ── Inner element creation helper ──
+  var innerMenuHTML = '<div class="db-add-inner" style="position:relative;">' +
+    '<button class="db-add-inner-btn" onclick="toggleInnerMenu(this)">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+      'Adicionar elemento' +
+    '</button>' +
+    '<div class="inner-block-menu">' +
+      '<button class="ibm-btn" data-el-type="text"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg> Texto</button>' +
+      '<button class="ibm-btn" data-el-type="video"><svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg> Vídeo</button>' +
+      '<button class="ibm-btn" data-el-type="image"><svg viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Imagem</button>' +
+      '<button class="ibm-btn" data-el-type="link"><svg viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Link</button>' +
+    '</div>' +
+  '</div>';
+
+  // Floating toolbar for dynamic text elements
+  var floatingTB = document.createElement('div');
+  floatingTB.className = 'floating-text-toolbar';
+  floatingTB.innerHTML =
+    '<button class="tb-btn" data-cmd="bold" title="Negrito"><strong>B</strong></button>' +
+    '<button class="tb-btn" data-cmd="italic" title="Itálico"><em>I</em></button>' +
+    '<button class="tb-btn" data-cmd="underline" title="Sublinhado"><u>U</u></button>' +
+    '<div class="tb-sep"></div>' +
+    '<button class="tb-btn" data-block="h1" title="Título" style="font-size:15px;font-weight:800;">H1</button>' +
+    '<button class="tb-btn" data-block="h2" title="Subtítulo" style="font-size:13px;font-weight:700;">H2</button>' +
+    '<button class="tb-btn" data-block="h3" title="Subtítulo menor" style="font-size:11px;font-weight:700;">H3</button>' +
+    '<button class="tb-btn" data-block="p" title="Corpo" style="font-size:11px;">P</button>' +
+    '<div class="tb-sep"></div>' +
+    '<button class="tb-btn" data-cmd="justifyLeft" title="Esquerda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg></button>' +
+    '<button class="tb-btn" data-cmd="justifyCenter" title="Centro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg></button>' +
+    '<button class="tb-btn" data-cmd="justifyRight" title="Direita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg></button>' +
+    '<div class="tb-sep"></div>' +
+    '<button class="tb-btn" data-cmd="insertUnorderedList" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>' +
+    '<div class="tb-sep"></div>' +
+    '<div style="position:relative;">' +
+      '<button class="tb-btn tb-color-trigger" title="Cor do texto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 22h20L12 2z" fill="none"/></svg><span class="tb-color-bar" style="position:absolute;bottom:4px;left:8px;right:8px;height:3px;border-radius:2px;background:#EF4444;"></span></button>' +
+      '<div class="tb-color-picker">' +
+        '<button class="tb-color-opt" data-color="#111827" style="background:#111827;"></button>' +
+        '<button class="tb-color-opt" data-color="#6B7280" style="background:#6B7280;"></button>' +
+        '<button class="tb-color-opt" data-color="#16A34A" style="background:#16A34A;"></button>' +
+        '<button class="tb-color-opt" data-color="#2563EB" style="background:#2563EB;"></button>' +
+        '<button class="tb-color-opt" data-color="#EF4444" style="background:#EF4444;"></button>' +
+        '<button class="tb-color-opt" data-color="#F59E0B" style="background:#F59E0B;"></button>' +
+        '<button class="tb-color-opt" data-color="#8B5CF6" style="background:#8B5CF6;"></button>' +
+        '<button class="tb-color-opt" data-color="#EC4899" style="background:#EC4899;"></button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(floatingTB);
+
+  var activeFloatingTarget = null;
+
+  document.addEventListener('focusin', function (e) {
+    var el = e.target;
+    if (!document.body.classList.contains('admin-mode')) return;
+    if (el.contentEditable === 'true' && el.closest('.db-element')) {
+      activeFloatingTarget = el;
+      var rect = el.getBoundingClientRect();
+      floatingTB.style.display = 'flex';
+      floatingTB.style.top = (rect.top + window.scrollY - 44) + 'px';
+      floatingTB.style.left = (rect.left + window.scrollX) + 'px';
+    }
+  });
+
+  document.addEventListener('focusout', function (e) {
+    setTimeout(function () {
+      if (!floatingTB.contains(document.activeElement) && document.activeElement !== activeFloatingTarget) {
+        floatingTB.style.display = 'none';
+        activeFloatingTarget = null;
+      }
+    }, 150);
+  });
+
+  floatingTB.addEventListener('mousedown', function (e) {
+    e.preventDefault(); // prevent blur
+  });
+
+  function createElementHTML(type, data) {
+    var del = '<button class="db-el-delete" onclick="deleteBlock(this)">&times;</button>';
+    if (type === 'text') {
+      return '<div class="db-element">' + del + '<div contenteditable="true" style="font-size:14px;color:#374151;line-height:1.7;outline:none;">Clique para editar...</div></div>';
+    }
+    if (type === 'video') {
+      return '<div class="db-element">' + del + '<iframe src="' + data + '" width="100%" height="340" frameborder="0" allowfullscreen style="display:block;border-radius:8px;"></iframe></div>';
+    }
+    if (type === 'image') {
+      return '<div class="db-element">' + del +
+        '<label style="display:block;padding:24px;border:2px dashed #D1D5DB;border-radius:8px;cursor:pointer;color:#9CA3AF;font-size:13px;text-align:center;">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;display:block;margin:0 auto 6px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' +
+          'Selecionar imagem' +
+          '<input type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(this)">' +
+        '</label></div>';
+    }
+    if (type === 'link') {
+      return '<div class="db-element" style="text-align:center;">' + del + '<a href="' + (data.url || '#') + '" target="_blank" class="btn-primary" style="text-decoration:none;display:inline-flex;font-size:13px;padding:8px 18px;">' + (data.label || 'Acessar') + ' →</a></div>';
+    }
+    return '';
+  }
+
+  window.toggleInnerMenu = function (btn) {
+    var menu = btn.nextElementSibling;
+    document.querySelectorAll('.inner-block-menu.open').forEach(function (m) { if (m !== menu) m.classList.remove('open'); });
+    var rect = btn.getBoundingClientRect();
+    if (window.innerHeight - rect.bottom < 200) {
+      menu.style.bottom = 'calc(100% + 4px)'; menu.style.top = 'auto';
+    } else {
+      menu.style.top = 'calc(100% + 4px)'; menu.style.bottom = 'auto';
+    }
+    menu.classList.toggle('open');
+  };
+
+  // Block creation (from + between sections)
+  document.addEventListener('click', function (e) {
+    var item = e.target.closest('.block-menu-item');
+    if (!item) return;
+    var type = item.getAttribute('data-block-type');
+    var zone = item.closest('.add-block-zone');
+
+    if (type === 'divider') {
+      var divBlock = document.createElement('div');
+      divBlock.className = 'dynamic-block';
+      divBlock.innerHTML = '<button class="db-delete" onclick="deleteBlock(this)">&times;</button><hr class="divider" style="margin:0;">';
+      zone.parentNode.insertBefore(divBlock, zone.nextSibling);
+      divBlock.insertAdjacentHTML('afterend', addBlockHTML);
+      zone.querySelector('.block-menu').classList.remove('open');
+      return;
+    }
+
+    // Create composite block
+    var block = document.createElement('div');
+    block.className = 'dynamic-block';
+
+    var firstEl = '';
+    if (type === 'text') {
+      firstEl = createElementHTML('text');
+    } else if (type === 'video') {
+      var url = prompt('Cole o link do vídeo (YouTube ou Loom):');
+      if (!url) { zone.querySelector('.block-menu').classList.remove('open'); return; }
+      var embedUrl = url;
+      if (url.includes('youtube.com/watch')) embedUrl = url.replace('watch?v=', 'embed/');
+      if (url.includes('youtu.be/')) embedUrl = url.replace('youtu.be/', 'youtube.com/embed/');
+      if (url.includes('loom.com/share')) embedUrl = url.replace('share', 'embed');
+      firstEl = createElementHTML('video', embedUrl);
+    } else if (type === 'image') {
+      firstEl = createElementHTML('image');
+    } else if (type === 'link') {
+      var linkUrl = prompt('Cole a URL:');
+      if (!linkUrl) { zone.querySelector('.block-menu').classList.remove('open'); return; }
+      var linkLabel = prompt('Texto do botão:', 'Acessar');
+      firstEl = createElementHTML('link', { url: linkUrl, label: linkLabel || 'Acessar' });
+    }
+
+    block.innerHTML =
+      '<button class="db-delete" onclick="deleteBlock(this)">&times;</button>' +
+      '<div class="card" style="padding:20px;">' +
+        '<div class="db-elements">' + firstEl + '</div>' +
+        innerMenuHTML +
+      '</div>';
+
+    zone.parentNode.insertBefore(block, zone.nextSibling);
+    block.insertAdjacentHTML('afterend', addBlockHTML);
+    zone.querySelector('.block-menu').classList.remove('open');
+  });
+
+  // Inner element creation (inside existing block)
+  document.addEventListener('click', function (e) {
+    var ibmBtn = e.target.closest('.ibm-btn');
+    if (!ibmBtn) return;
+    var type = ibmBtn.getAttribute('data-el-type');
+    var container = ibmBtn.closest('.card').querySelector('.db-elements');
+    var html = '';
+
+    if (type === 'text') {
+      html = createElementHTML('text');
+    } else if (type === 'video') {
+      var url = prompt('Cole o link do vídeo (YouTube ou Loom):');
+      if (!url) return;
+      var embedUrl = url;
+      if (url.includes('youtube.com/watch')) embedUrl = url.replace('watch?v=', 'embed/');
+      if (url.includes('youtu.be/')) embedUrl = url.replace('youtu.be/', 'youtube.com/embed/');
+      if (url.includes('loom.com/share')) embedUrl = url.replace('share', 'embed');
+      html = createElementHTML('video', embedUrl);
+    } else if (type === 'image') {
+      html = createElementHTML('image');
+    } else if (type === 'link') {
+      var linkUrl = prompt('Cole a URL:');
+      if (!linkUrl) return;
+      var linkLabel = prompt('Texto do botão:', 'Acessar');
+      html = createElementHTML('link', { url: linkUrl, label: linkLabel || 'Acessar' });
+    }
+
+    container.insertAdjacentHTML('beforeend', html);
+    ibmBtn.closest('.inner-block-menu').classList.remove('open');
+  });
+
+  // Close inner menus
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.db-add-inner')) {
+      document.querySelectorAll('.inner-block-menu.open').forEach(function (m) { m.classList.remove('open'); });
+    }
+  });
+
+  // Delete block and clean up consecutive add-block zones
+  window.deleteBlock = function (btn) {
+    var block = btn.closest('.dynamic-block');
+    var next = block.nextElementSibling;
+    block.remove();
+    // Remove consecutive add-block zones
+    cleanAddBlockZones();
+  };
+
+  function cleanAddBlockZones() {
+    var zones = document.querySelectorAll('.add-block-zone');
+    zones.forEach(function (zone) {
+      var next = zone.nextElementSibling;
+      if (next && next.classList.contains('add-block-zone')) {
+        next.remove();
+      }
+    });
+  }
+
+  // Image upload handler
+  window.handleImageUpload = function (input) {
+    if (input.files && input.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var dbEl = input.closest('.db-element');
+        var label = input.closest('label');
+        var container = label.parentNode;
+
+        var imgToolbar =
+          '<div class="img-toolbar">' +
+            '<button class="img-tb-btn" onclick="setImgAlign(this,\'left\')" title="Esquerda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg></button>' +
+            '<button class="img-tb-btn active" onclick="setImgAlign(this,\'center\')" title="Centro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg></button>' +
+            '<button class="img-tb-btn" onclick="setImgAlign(this,\'right\')" title="Direita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg></button>' +
+            '<div class="img-tb-sep"></div>' +
+            '<button class="img-tb-btn" onclick="setImgSize(this,\'small\')" title="Pequeno">P</button>' +
+            '<button class="img-tb-btn active" onclick="setImgSize(this,\'medium\')" title="Médio">M</button>' +
+            '<button class="img-tb-btn" onclick="setImgSize(this,\'full\')" title="Grande">G</button>' +
+          '</div>' +
+          '<div class="img-resize-handle" onmousedown="startResize(event, this)"></div>';
+
+        var wrap = document.createElement('div');
+        wrap.className = 'img-wrap size-medium';
+        wrap.innerHTML = '<img src="' + e.target.result + '">' + imgToolbar;
+
+        if (dbEl) {
+          dbEl.classList.add('align-center');
+        }
+
+        container.replaceChild(wrap, label);
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  };
+
+  // Image alignment
+  window.setImgAlign = function (btn, align) {
+    var dbEl = btn.closest('.db-element');
+    dbEl.classList.remove('align-left', 'align-center', 'align-right');
+    dbEl.classList.add('align-' + align);
+    btn.closest('.img-toolbar').querySelectorAll('.img-tb-btn').forEach(function (b, i) {
+      if (i < 3) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  };
+
+  // Image sizing
+  window.setImgSize = function (btn, size) {
+    var wrap = btn.closest('.img-wrap');
+    wrap.classList.remove('size-small', 'size-medium', 'size-full');
+    wrap.classList.add('size-' + size);
+    var btns = btn.closest('.img-toolbar').querySelectorAll('.img-tb-btn');
+    // Size buttons are index 4,5,6 (after separator)
+    for (var i = 4; i < 7; i++) { if (btns[i]) btns[i].classList.remove('active'); }
+    btn.classList.add('active');
+  };
+
+  // Image free resize by dragging
+  window.startResize = function (e, handle) {
+    e.preventDefault();
+    var wrap = handle.closest('.img-wrap');
+    var img = wrap.querySelector('img');
+    var startX = e.clientX;
+    var startW = img.offsetWidth;
+
+    function onMove(ev) {
+      var newW = startW + (ev.clientX - startX);
+      if (newW < 80) newW = 80;
+      img.style.width = newW + 'px';
+      img.style.maxWidth = 'none';
+      wrap.classList.remove('size-small', 'size-medium', 'size-full');
+    }
+    function onUp() {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    }
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  };
+
+  // ── Toolbar HTML (injected into each editable-wrap) ──
+  var toolbarHTML = '<div class="edit-toolbar">' +
+    '<button class="tb-btn" data-cmd="bold" title="Negrito"><strong>B</strong></button>' +
+    '<button class="tb-btn" data-cmd="italic" title="Itálico"><em>I</em></button>' +
+    '<button class="tb-btn" data-cmd="underline" title="Sublinhado"><u>U</u></button>' +
+    '<div class="tb-sep"></div>' +
+    '<button class="tb-btn" data-block="h2" title="Título"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></button>' +
+    '<button class="tb-btn" data-block="p" title="Corpo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg></button>' +
+    '<div class="tb-sep"></div>' +
+    '<button class="tb-btn" data-cmd="insertUnorderedList" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>' +
+    '<div class="tb-sep"></div>' +
+    '<div style="position:relative;">' +
+      '<button class="tb-btn tb-color-trigger" title="Cor do texto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 22h20L12 2z" fill="none"/></svg><span class="tb-color-bar"></span></button>' +
+      '<div class="tb-color-picker">' +
+        '<button class="tb-color-opt" data-color="#111827" style="background:#111827;"></button>' +
+        '<button class="tb-color-opt" data-color="#6B7280" style="background:#6B7280;"></button>' +
+        '<button class="tb-color-opt" data-color="#16A34A" style="background:#16A34A;"></button>' +
+        '<button class="tb-color-opt" data-color="#2563EB" style="background:#2563EB;"></button>' +
+        '<button class="tb-color-opt" data-color="#EF4444" style="background:#EF4444;"></button>' +
+        '<button class="tb-color-opt" data-color="#F59E0B" style="background:#F59E0B;"></button>' +
+        '<button class="tb-color-opt" data-color="#8B5CF6" style="background:#8B5CF6;"></button>' +
+        '<button class="tb-color-opt" data-color="#EC4899" style="background:#EC4899;"></button>' +
+      '</div>' +
+    '</div>' +
+    '</div>';
+
+  document.querySelectorAll('.editable-wrap').forEach(function (wrap) {
+    wrap.insertAdjacentHTML('afterbegin', toolbarHTML);
+  });
+
+  // Toolbar button clicks
+  document.addEventListener('click', function (e) {
+    var tbBtn = e.target.closest('.tb-btn') || e.target.closest('.tb-color-opt');
+    if (!tbBtn) return;
+    e.preventDefault();
+    var cmd = tbBtn.getAttribute('data-cmd');
+    var block = tbBtn.getAttribute('data-block');
+    if (cmd) {
+      document.execCommand(cmd, false, null);
+    }
+    if (block) {
+      document.execCommand('formatBlock', false, '<' + block + '>');
+    }
+
+    // Color trigger toggle
+    if (tbBtn.classList.contains('tb-color-trigger')) {
+      var picker = tbBtn.nextElementSibling;
+      picker.classList.toggle('open');
+      return;
+    }
+
+    // Color option
+    if (tbBtn.classList.contains('tb-color-opt')) {
+      var color = tbBtn.getAttribute('data-color');
+      document.execCommand('foreColor', false, color);
+      var bar = tbBtn.closest('.editable-wrap').querySelector('.tb-color-bar');
+      if (bar) bar.style.background = color;
+      tbBtn.closest('.tb-color-picker').classList.remove('open');
+      return;
+    }
+  });
+
+  // Close color picker when clicking elsewhere
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.tb-color-trigger') && !e.target.closest('.tb-color-picker')) {
+      document.querySelectorAll('.tb-color-picker.open').forEach(function (p) { p.classList.remove('open'); });
+    }
+  });
+
+  // ── Inline editing (admin) ──
+  window.toggleEdit = function (btn) {
+    if (!document.body.classList.contains('admin-mode')) return;
+    var wrap = btn.closest('.editable-wrap');
+    var isEditing = wrap.classList.contains('editing');
+    // Close any other editing cards
+    document.querySelectorAll('.editable-wrap.editing').forEach(function (w) {
+      w.classList.remove('editing');
+      w.querySelectorAll('.editable-field').forEach(function (f) { f.contentEditable = false; });
+    });
+    if (!isEditing) {
+      wrap.classList.add('editing');
+      wrap.querySelectorAll('.editable-field').forEach(function (f) { f.contentEditable = true; });
+      var firstField = wrap.querySelector('.editable-field');
+      if (firstField) firstField.focus();
+    }
+  };
+
+  // Close editing when clicking outside
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.editable-wrap') && !e.target.closest('.edit-btn') && !e.target.closest('.tb-btn')) {
+      document.querySelectorAll('.editable-wrap.editing').forEach(function (w) {
+        w.classList.remove('editing');
+        w.querySelectorAll('.editable-field').forEach(function (f) { f.contentEditable = false; });
+      });
+    }
+  });
+
+  // ── Original tab/portal logic ──
+  var tabs = document.querySelectorAll('.tab-btn');
+  var panels = document.querySelectorAll('.tab-content');
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      if (tab.classList.contains('tab-locked')) return;
+
+      tabs.forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+
+      var target = tab.getAttribute('data-tab');
+      panels.forEach(function (p) { p.classList.remove('visible'); });
+
+      var panel = document.getElementById('tab-' + target);
+      if (panel) panel.classList.add('visible');
+
+      // Reset scroll and sidebar state
+      window.scrollTo(0, 0);
+      var si = document.querySelector('.col-sidebar-inner');
+      if (si) si.classList.remove('fixed');
+    });
+  });
+
+  // Share modal
+  var shareBtn = document.getElementById('share-btn');
+  var shareModal = document.getElementById('share-modal');
+  var copyBtn = document.getElementById('copy-btn');
+  var shareLink = document.getElementById('share-link');
+
+  shareLink.value = window.location.href;
+
+  var stepsBtn = document.getElementById('steps-btn');
+  var stepsPanel = document.getElementById('steps-panel');
+
+  if (stepsBtn) {
+    stepsBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      shareModal.classList.remove('open');
+      stepsPanel.classList.toggle('open');
+    });
+  }
+
+  shareBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (stepsPanel) stepsPanel.classList.remove('open');
+    shareModal.classList.toggle('open');
+  });
+
+  copyBtn.addEventListener('click', function () {
+    shareLink.select();
+    navigator.clipboard.writeText(shareLink.value);
+    copyBtn.textContent = 'Copiado!';
+    setTimeout(function () { copyBtn.textContent = 'Copiar'; }, 2000);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!shareModal.contains(e.target) && e.target !== shareBtn) {
+      shareModal.classList.remove('open');
+    }
+    if (!stepsPanel.contains(e.target) && e.target !== stepsBtn && !stepsBtn.contains(e.target)) {
+      stepsPanel.classList.remove('open');
+    }
+  });
+
+  // Sidebar nav click
+  var sidebarItems = document.querySelectorAll('#sidebar-nav li');
+  sidebarItems.forEach(function (item) {
+    item.addEventListener('click', function () {
+      var target = document.getElementById(item.getAttribute('data-target'));
+      if (target) {
+        var offset = target.getBoundingClientRect().top + window.scrollY - 130;
+        window.scrollTo({ top: offset, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // Scroll spy + fixed sidebar
+  var sections = ['sec-rabbot', 'sec-diagnostico', 'sec-diagnostico-r1', 'sec-depoimentos', 'sec-proximo'];
+  var sidebarInner = document.querySelector('.col-sidebar-inner');
+  var sidebarParent = document.querySelector('.col-sidebar');
+
+  window.addEventListener('scroll', function () {
+    var active = sections[0];
+    var atBottom = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 80);
+    if (atBottom) {
+      active = sections[sections.length - 1];
+    } else {
+      for (var i = sections.length - 1; i >= 0; i--) {
+        var el = document.getElementById(sections[i]);
+        if (el) {
+          var viewportH = window.innerHeight;
+          var rect = el.getBoundingClientRect();
+          // Section is "active" when its top is in the upper half of viewport
+          if (rect.top <= viewportH * 0.45) {
+            active = sections[i];
+            break;
+          }
+        }
+      }
+    }
+    sidebarItems.forEach(function (item) {
+      item.classList.toggle('active', item.getAttribute('data-target') === active);
+    });
+
+    if (sidebarParent && sidebarInner) {
+      var parentTop = sidebarParent.getBoundingClientRect().top;
+      if (parentTop < 120) {
+        sidebarInner.classList.add('fixed');
+      } else {
+        sidebarInner.classList.remove('fixed');
+      }
+    }
+  });
+
+  // ── Calendar modal ──
+  var calModal = document.getElementById('cal-modal');
+  var calClose = document.getElementById('cal-close');
+  var calCancel = document.getElementById('cal-cancel');
+  var calConfirm = document.getElementById('cal-confirm');
+  var calGrid = document.getElementById('cal-grid');
+  var calLabel = document.getElementById('cal-month-label');
+  var slotsArea = document.getElementById('slots-area');
+  var slotsTitle = document.getElementById('slots-title');
+  var slotsGrid = document.getElementById('slots-grid');
+  var remarcarLink = document.getElementById('remarcar-link');
+
+  var calMonth = 4; // May (0-indexed)
+  var calYear = 2026;
+  var selectedDay = null;
+  var selectedSlot = null;
+
+  // Igor's available slots per day (weekdays only, some blocked)
+  var availableSlots = {
+    '2026-05-07': ['09:00','10:30','14:00','16:00'],
+    '2026-05-08': ['09:00','11:00','14:00'],
+    '2026-05-09': ['10:00','14:00','15:30'],
+    '2026-05-12': ['09:00','10:30','14:00','15:30'],
+    '2026-05-13': ['09:00','11:00','14:00','16:00'],
+    '2026-05-14': ['10:00','14:00'],
+    '2026-05-15': ['09:00','10:30','14:00','15:30'],
+    '2026-05-16': ['09:00','11:00'],
+    '2026-05-19': ['09:00','10:30','14:00','16:00'],
+    '2026-05-20': ['10:00','14:00','15:30'],
+    '2026-05-21': ['09:00','11:00','14:00'],
+    '2026-05-22': ['09:00','10:30','14:00','16:00'],
+    '2026-05-23': ['10:00','14:00'],
+    '2026-05-26': ['09:00','10:30','14:00','15:30'],
+    '2026-05-27': ['09:00','11:00','14:00','16:00'],
+    '2026-05-28': ['10:00','14:00'],
+    '2026-05-29': ['09:00','10:30','15:30'],
+    '2026-05-30': ['09:00','14:00'],
+    '2026-06-02': ['09:00','10:30','14:00'],
+    '2026-06-03': ['09:00','11:00','14:00','16:00'],
+    '2026-06-04': ['10:00','14:00','15:30'],
+    '2026-06-05': ['09:00','10:30','14:00'],
+    '2026-06-06': ['09:00','11:00'],
+    '2026-06-09': ['09:00','10:30','14:00','16:00'],
+    '2026-06-10': ['10:00','14:00','15:30'],
+  };
+
+  var meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function renderCal() {
+    selectedDay = null;
+    selectedSlot = null;
+    slotsArea.style.display = 'none';
+    calConfirm.style.opacity = '0.5';
+    calConfirm.style.pointerEvents = 'none';
+
+    calLabel.textContent = meses[calMonth] + ' ' + calYear;
+    calGrid.innerHTML = '';
+
+    dias.forEach(function (d) {
+      var el = document.createElement('div');
+      el.className = 'cal-dow';
+      el.textContent = d;
+      calGrid.appendChild(el);
+    });
+
+    var first = new Date(calYear, calMonth, 1).getDay();
+    var total = new Date(calYear, calMonth + 1, 0).getDate();
+    var today = new Date();
+
+    for (var i = 0; i < first; i++) {
+      var e = document.createElement('div');
+      e.className = 'cal-day empty';
+      e.textContent = '.';
+      calGrid.appendChild(e);
+    }
+
+    for (var d = 1; d <= total; d++) {
+      var el = document.createElement('div');
+      el.className = 'cal-day';
+      el.textContent = d;
+
+      var key = calYear + '-' + pad(calMonth + 1) + '-' + pad(d);
+      var dateObj = new Date(calYear, calMonth, d);
+
+      if (dateObj < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
+        el.classList.add('past');
+      } else if (availableSlots[key]) {
+        el.classList.add('available');
+        el.setAttribute('data-date', key);
+        el.addEventListener('click', function () {
+          var prev = calGrid.querySelector('.cal-day.selected');
+          if (prev) prev.classList.remove('selected');
+          this.classList.add('selected');
+          selectedDay = this.getAttribute('data-date');
+          selectedSlot = null;
+          calConfirm.style.opacity = '0.5';
+          calConfirm.style.pointerEvents = 'none';
+          showSlots(selectedDay);
+        });
+      }
+
+      if (dateObj.toDateString() === today.toDateString()) {
+        el.classList.add('current');
+      }
+
+      calGrid.appendChild(el);
+    }
+  }
+
+  function showSlots(dateKey) {
+    var slots = availableSlots[dateKey];
+    if (!slots) { slotsArea.style.display = 'none'; return; }
+
+    var parts = dateKey.split('-');
+    var dayNum = parseInt(parts[2]);
+    var monthName = meses[parseInt(parts[1]) - 1];
+    slotsTitle.textContent = 'Horários disponíveis — ' + dayNum + ' de ' + monthName;
+    slotsGrid.innerHTML = '';
+
+    slots.forEach(function (s) {
+      var btn = document.createElement('button');
+      btn.className = 'slot-btn';
+      btn.textContent = s;
+      btn.addEventListener('click', function () {
+        var prev = slotsGrid.querySelector('.slot-btn.selected');
+        if (prev) prev.classList.remove('selected');
+        btn.classList.add('selected');
+        selectedSlot = s;
+        calConfirm.style.opacity = '1';
+        calConfirm.style.pointerEvents = 'auto';
+      });
+      slotsGrid.appendChild(btn);
+    });
+
+    slotsArea.style.display = 'block';
+  }
+
+  function openCal() { calModal.classList.add('open'); renderCal(); }
+  function closeCal() { calModal.classList.remove('open'); }
+
+  var footerContent = document.getElementById('footer-content');
+  var footerConfirmed = document.getElementById('footer-confirmed');
+  var footerConfirmBtn = document.getElementById('footer-confirm-btn');
+  var footerRemarcar = document.getElementById('footer-remarcar');
+
+  var stepDot = document.getElementById('step-dot-apresentacao');
+  var stepStatus = document.getElementById('step-status-apresentacao');
+  var stepConfirmBtn = document.getElementById('step-confirm-btn');
+
+  function confirmPresence() {
+    footerContent.style.display = 'none';
+    footerConfirmed.style.display = 'flex';
+    stepDot.className = 'step-dot green';
+    stepStatus.innerHTML = '<div class="step-status confirmed">Presença confirmada</div><a href="#" class="step-remarcar" style="font-size:11px;color:#9CA3AF;margin-top:4px;display:inline-block;">Remarcar</a>';
+    stepStatus.querySelector('.step-remarcar').addEventListener('click', function (e) { e.preventDefault(); openCal(); });
+  }
+
+  footerConfirmBtn.addEventListener('click', confirmPresence);
+  stepConfirmBtn.addEventListener('click', confirmPresence);
+
+  footerRemarcar.addEventListener('click', function (e) { e.preventDefault(); openCal(); });
+
+  remarcarLink.addEventListener('click', function (e) { e.preventDefault(); openCal(); });
+
+  var remarcarLinks2 = document.querySelectorAll('.remarcar-link-2');
+  remarcarLinks2.forEach(function (link) {
+    link.addEventListener('click', function (e) { e.preventDefault(); openCal(); });
+  });
+  calClose.addEventListener('click', closeCal);
+  calCancel.addEventListener('click', closeCal);
+  calModal.addEventListener('click', function (e) { if (e.target === calModal) closeCal(); });
+
+  document.getElementById('cal-prev').addEventListener('click', function () {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCal();
+  });
+
+  document.getElementById('cal-next').addEventListener('click', function () {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCal();
+  });
+
+  calConfirm.addEventListener('click', function () {
+    if (!selectedDay || !selectedSlot) return;
+    var parts = selectedDay.split('-');
+    var dayNum = parseInt(parts[2]);
+    var monthName = meses[parseInt(parts[1]) - 1];
+    alert('Reunião reagendada para ' + dayNum + ' de ' + monthName + ' de ' + parts[0] + ' às ' + selectedSlot + '.');
+    closeCal();
+  });
+
+  // ── Diagnóstico R1 dinâmico ──
+  (function renderDiagnosticoR1() {
+    // Data maps (same as DiagnosisScreen.tsx + PersonalScreen.tsx)
+    var pillarData = {
+      D: { title: 'Disponibilidade', desc: 'Frota ociosa sem visibilidade' },
+      M: { title: 'Manutenção', desc: 'Custos altos e sem controle' },
+      A: { title: 'Aquisição', desc: 'Peças demoradas e manuais' }
+    };
+    var subPainData = {
+      D1: 'Não sei quanto tempo meus veículos ficam parados',
+      D2: 'Descubro os problemas por telefone',
+      D3: 'Números que eu mesmo não confio',
+      D4: 'Monitoramento manual e diário',
+      M1: 'OS no papel ou planilha',
+      M2: 'Sem visão corretiva vs preventiva',
+      M3: 'OS sem validação estruturada',
+      M4: 'Veículo parado dias esperando peça',
+      A1: 'Compra por telefone/WhatsApp',
+      A2: 'Sem controle real de estoque',
+      A3: 'Peças demoram demais',
+      A4: 'Garantia perdida por falta de registro'
+    };
+    var pillarColors = { D: '#16A34A', M: '#2563EB', A: '#F59E0B' };
+    var personalQs = [
+      { id: 'p1', label: 'O que tira o seu sono?', category: 'rotina' },
+      { id: 'p2', label: 'Como é a segunda-feira?', category: 'rotina' },
+      { id: 'p3', label: 'Sente que é enxugar gelo?', category: 'rotina' },
+      { id: 'p4', label: 'Já pensou em desistir?', category: 'rotina' },
+      { id: 'p5', label: 'Como está o sono?', category: 'pessoal' },
+      { id: 'p6', label: 'Que horas encerra?', category: 'pessoal' },
+      { id: 'p7', label: 'Consegue desligar?', category: 'pessoal' },
+      { id: 'p8', label: 'Se nada mudar em 12m?', category: 'urgencia' },
+      { id: 'p9', label: 'Vê horizonte melhor?', category: 'urgencia' }
+    ];
+    var categoryMeta = {
+      rotina: { title: 'Frustração & Rotina', subtitle: 'O peso do dia a dia' },
+      pessoal: { title: 'Impacto Pessoal', subtitle: 'Além do trabalho' },
+      urgencia: { title: 'Urgência', subtitle: 'Se nada mudar' }
+    };
+    var intensityLabels = { 0: 'N/A', 1: 'Raro', 2: 'Às vezes', 3: 'Frequente', 4: 'Todo dia' };
+    var intensityClasses = { 0: 'diag-badge-na', 1: 'diag-badge-raro', 2: 'diag-badge-asvezes', 3: 'diag-badge-frequente', 4: 'diag-badge-tododia' };
+    var barColors = { 0: '#9CA3AF', 25: '#16A34A', 50: '#EAB308', 75: '#F97316', 100: '#DC2626' };
+
+    function getBarColor(pct) {
+      if (pct <= 25) return '#16A34A';
+      if (pct <= 50) return '#EAB308';
+      if (pct <= 75) return '#F97316';
+      return '#DC2626';
+    }
+
+    // Try to get companyId from URL params (iframe src)
+    var params = new URLSearchParams(window.location.search);
+    var companyId = params.get('companyId');
+    var isIframeAdmin = params.get('mode') === 'admin';
+
+    // Try to load navigator state
+    var navState = null;
+    var storageKey = companyId ? 'rabbot-navigator-v3-' + companyId : 'rabbot-navigator-v3';
+    try {
+      var raw = localStorage.getItem(storageKey);
+      if (raw) navState = JSON.parse(raw);
+    } catch (e) {}
+
+    var secFilled = document.getElementById('sec-diagnostico-r1');
+    var secPendente = document.getElementById('sec-diagnostico-r1-pendente');
+
+    var hasPillars = navState && navState.selectedPillars && navState.selectedPillars.length > 0;
+    var hasPersonal = navState && navState.personalScores && Object.keys(navState.personalScores).filter(function(k) { return navState.personalScores[k] > 0; }).length > 0;
+    var hasData = hasPillars || hasPersonal;
+
+    if (hasData) {
+      // Show filled section
+      secFilled.style.display = '';
+      secPendente.style.display = 'none';
+
+      // ── Render pillar cards ──
+      if (hasPillars) {
+        var pillarsContainer = document.getElementById('diag-pillars');
+        var selectedPillars = navState.selectedPillars;
+        var selectedSubPains = navState.subPains || [];
+
+        // Derive primary pillar
+        var counts = { D: 0, M: 0, A: 0 };
+        selectedSubPains.forEach(function(id) { var p = id[0]; if (counts[p] !== undefined) counts[p]++; });
+        var maxCount = Math.max(counts.D, counts.M, counts.A);
+        var primaryPillar = maxCount > 0 ? ['D', 'M', 'A'].find(function(k) { return counts[k] === maxCount; }) : selectedPillars[0];
+
+        var pillarsHTML = '';
+        selectedPillars.forEach(function(key) {
+          var p = pillarData[key];
+          if (!p) return;
+          var isPrimary = key === primaryPillar;
+          pillarsHTML += '<div class="diag-pillar-card' + (isPrimary ? ' primary' : '') + '">'
+            + '<div class="diag-pillar-letter">' + key + '</div>'
+            + '<div class="diag-pillar-info">'
+            + '<div class="diag-pillar-title">' + p.title + (isPrimary ? '<span class="diag-pillar-badge">Principal</span>' : '') + '</div>'
+            + '<div class="diag-pillar-desc">' + p.desc + '</div>'
+            + '</div></div>';
+        });
+        pillarsContainer.innerHTML = pillarsHTML;
+
+        // ── Render sub-pain bullets ──
+        var subpainsContainer = document.getElementById('diag-subpains');
+        var subpainsHTML = '';
+        var painColors = { D: '#16A34A', M: '#2563EB', A: '#F59E0B' };
+        selectedSubPains.forEach(function(id) {
+          var text = subPainData[id];
+          if (!text) return;
+          var prefix = id[0];
+          subpainsHTML += '<div class="diag-subpain">'
+            + '<div class="diag-subpain-dot" style="background:' + (painColors[prefix] || '#9CA3AF') + ';"></div>'
+            + '<div class="diag-subpain-text">' + text + '</div></div>';
+        });
+        subpainsContainer.innerHTML = subpainsHTML;
+      }
+
+      // ── Render personal impact ──
+      if (hasPersonal) {
+        var scores = navState.personalScores;
+        var catContainer = document.getElementById('diag-impact-categories');
+        var qContainer = document.getElementById('diag-impact-questions');
+
+        // Compute per-category
+        var catScores = {};
+        ['rotina', 'pessoal', 'urgencia'].forEach(function(cat) { catScores[cat] = { score: 0, max: 0, answered: 0 }; });
+        personalQs.forEach(function(q) {
+          var s = scores[q.id] || 0;
+          catScores[q.category].max += 4;
+          catScores[q.category].score += s;
+          if (s > 0) catScores[q.category].answered++;
+        });
+
+        var catHTML = '';
+        ['rotina', 'pessoal', 'urgencia'].forEach(function(cat) {
+          var cs = catScores[cat];
+          if (cs.answered === 0) return;
+          var pct = Math.round((cs.score / cs.max) * 100);
+          var meta = categoryMeta[cat];
+          catHTML += '<div class="diag-impact-card">'
+            + '<div class="diag-impact-title">' + meta.title + '</div>'
+            + '<div class="diag-impact-subtitle">' + meta.subtitle + '</div>'
+            + '<div class="diag-impact-bar-wrap"><div class="diag-impact-bar" style="width:' + pct + '%;background:' + getBarColor(pct) + ';"></div></div>'
+            + '<div class="diag-impact-pct">' + pct + '%</div>'
+            + '</div>';
+        });
+        catContainer.innerHTML = catHTML;
+
+        // Render answered questions
+        var qHTML = '';
+        personalQs.forEach(function(q) {
+          var s = scores[q.id];
+          if (s === undefined || s === 0) return;
+          var label = intensityLabels[s] || 'N/A';
+          var cls = intensityClasses[s] || 'diag-badge-na';
+          qHTML += '<div class="diag-question-row">'
+            + '<div class="diag-question-label">' + q.label + '</div>'
+            + '<div class="diag-question-badge ' + cls + '">' + label + '</div>'
+            + '</div>';
+        });
+        qContainer.innerHTML = qHTML;
+      }
+    } else {
+      // No data — show pending for AE, hide for champion
+      secFilled.style.display = 'none';
+      if (isIframeAdmin || document.body.classList.contains('admin-mode')) {
+        secPendente.style.display = '';
+      } else {
+        secPendente.style.display = 'none';
+      }
+    }
+
+    // Also re-check when admin mode toggles
+    var observer = new MutationObserver(function() {
+      if (!hasData) {
+        if (document.body.classList.contains('admin-mode')) {
+          secPendente.style.display = '';
+        } else {
+          secPendente.style.display = 'none';
+        }
+      }
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  })();
+
+})();
+</script>
+</body>
+</html>
